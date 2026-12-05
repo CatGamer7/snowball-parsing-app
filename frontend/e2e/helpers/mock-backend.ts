@@ -1,5 +1,5 @@
 import type { BrowserContext, Route } from '@playwright/test'
-import type { CollectionProgress } from '../../src/renderer/src/api/types'
+import type { CollectionProgress, CollectionRecord } from '../../src/renderer/src/api/types'
 
 // Используемые экраном ответы по контракту openapi.yaml 0.2.2 (SNO-9).
 // При изменении контракта сверить заглушку и проверки отправляемого запроса в сценарии.
@@ -42,12 +42,19 @@ export interface RecordedRequest {
   method: string
   path: string
   body: unknown
+  query?: Record<string, string>
 }
 
 export type ProgressReply = { status: number; json: unknown } | { abort: true }
 
 export interface MockBackendOptions {
   progress?: (attempt: number) => ProgressReply | Promise<ProgressReply>
+  records?: CollectionRecord[]
+  recordsReply?: (
+    offset: number,
+    limit: number,
+    attempt: number
+  ) => ProgressReply | Promise<ProgressReply>
 }
 
 export function collectionProgress(
@@ -89,16 +96,18 @@ export async function mockBackend(
 ): Promise<RecordedRequest[]> {
   const requests: RecordedRequest[] = []
   let progressRequests = 0
+  let recordsRequests = 0
 
   await context.route(BACKEND_URL, async (route) => {
     const request = route.request()
     const method = request.method()
-    const path = new URL(request.url()).pathname
+    const url = new URL(request.url())
+    const path = url.pathname
 
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: HEADERS })
 
     const body = request.postDataJSON() ?? null
-    requests.push({ method, path, body })
+    requests.push({ method, path, body, query: Object.fromEntries(url.searchParams) })
 
     if (method === 'GET' && path === '/health') return reply(route, 200, { status: 'ok' })
 
@@ -121,6 +130,26 @@ export async function mockBackend(
       const result = options.progress
         ? await options.progress(progressRequests++)
         : { status: 200, json: collectionProgress('completed') }
+      if ('abort' in result) return route.abort('failed')
+      return reply(route, result.status, result.json)
+    }
+
+    if (method === 'GET' && path === `/collection/${MOCK.collectionId}/records`) {
+      const offset = Number(url.searchParams.get('offset') ?? 0)
+      const limit = Number(url.searchParams.get('limit') ?? 20)
+      const records = options.records ?? []
+      const result = options.recordsReply
+        ? await options.recordsReply(offset, limit, recordsRequests++)
+        : {
+            status: 200,
+            json: {
+              collection_id: MOCK.collectionId,
+              total: records.length,
+              offset,
+              limit,
+              items: records.slice(offset, offset + limit)
+            }
+          }
       if ('abort' in result) return route.abort('failed')
       return reply(route, result.status, result.json)
     }
