@@ -9,7 +9,7 @@ from collections import Counter
 import httpx
 
 from api.schemas import StartRequest
-from core.jobs import CollectionFailure, CollectionJobStore, job_store
+from core.jobs import CollectionFailure, CollectionJobStore, CollectionStopRequested, job_store
 from core.models import Record
 from core.source import SearchQuery
 from services.ner import GLINER_ID, MLInferenceError, MLNotAvailable, ner_extractor
@@ -71,11 +71,13 @@ async def run_collection(
 ) -> None:
     """Состояние и результаты живут в одном процессе до его перезапуска."""
     store = store if store is not None else job_store
-    client_factory = client_factory if client_factory is not None else VKClient
     extractor = extractor if extractor is not None else ner_extractor
     client = None
     level = selected = 0
     store.start(collection_id)
+
+    async def checkpoint():
+        await store.checkpoint(collection_id)
 
     def update():
         current = store.get(collection_id)
@@ -95,8 +97,15 @@ async def run_collection(
         return store.get(collection_id).records_count >= MAX_RECORDS
 
     try:
+        await checkpoint()
         update()
-        async with client_factory(request.token.get_secret_value()) as client:
+        token = request.token.get_secret_value()
+        vk_client = (
+            VKClient(token, before_request=checkpoint)
+            if client_factory is None else client_factory(token)
+        )
+        async with vk_client as client:
+            await checkpoint()
             source = VKDataSource(client)
             add([record for record in seeds if isinstance(record, VKPost)])
             update()
@@ -104,6 +113,7 @@ async def run_collection(
                 if at_limit():
                     break
                 if seed.kind in {"group", "user"}:
+                    await checkpoint()
                     owner_id = int(seed.id) * (-1 if seed.kind == "group" else 1)
                     try:
                         posts = await source.get_wall_posts(owner_id, limit=POSTS_PER_WALL)
@@ -111,6 +121,7 @@ async def run_collection(
                     finally:
                         update()
 
+            await checkpoint()
             if at_limit():
                 store.finish(collection_id, stop_reason="record_limit")
                 return
@@ -133,11 +144,13 @@ async def run_collection(
                 outputs = []
                 for post in sample:
                     if post.key not in cache:
+                        await checkpoint()
                         cache[post.key] = await asyncio.to_thread(
                             extractor.extract, post.text[:MAX_TEXT_CHARS],
                             labels, request.rules.threshold,
                         )
                     outputs.append(cache[post.key])
+                await checkpoint()
                 queries = select_entities(
                     outputs, used_queries, request.rules.threshold, request.rules.top_entities,
                 )
@@ -149,6 +162,7 @@ async def run_collection(
 
                 before = store.get(collection_id).records_count
                 for key, query in queries:
+                    await checkpoint()
                     used_queries.add(key)
                     try:
                         posts = await source.search(SearchQuery(
@@ -161,6 +175,7 @@ async def run_collection(
                         break
                 level += 1  # Уровень = число выполненных раундов расширения.
                 update()
+                await checkpoint()
                 if at_limit():
                     store.finish(collection_id, stop_reason="record_limit")
                     return
@@ -169,6 +184,8 @@ async def run_collection(
                     return
             store.finish(collection_id, stop_reason="max_depth")
 
+    except CollectionStopRequested:
+        store.finish(collection_id)
     except MLNotAvailable as exc:
         update()
         store.finish(collection_id, CollectionFailure(code="ML_NOT_AVAILABLE", message=str(exc)))
