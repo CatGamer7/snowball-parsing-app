@@ -1,5 +1,6 @@
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
 
 import httpx
 
@@ -19,7 +20,10 @@ class VKAPIError(Exception):
 class VKClient:
     """Вызов методов VK API с соблюдением лимита частоты запросов."""
 
-    def __init__(self, token: str, timeout: float = 10.0):
+    def __init__(
+        self, token: str, timeout: float = 10.0, *,
+        before_request: Callable[[], Awaitable[None]] | None = None,
+    ):
         self._http = httpx.AsyncClient(
             base_url=API_URL,
             headers={"Authorization": f"Bearer {token}"},
@@ -27,6 +31,7 @@ class VKClient:
         )
         self._lock = asyncio.Lock()
         self._last_call = 0.0
+        self._before_request = before_request
         self.requests_count = 0
 
     async def call(self, method: str, **params) -> dict | list:
@@ -38,6 +43,8 @@ class VKClient:
             wait = MIN_INTERVAL - (time.monotonic() - self._last_call)
             if wait > 0:
                 await asyncio.sleep(wait)
+            if self._before_request is not None:
+                await self._before_request()
             self._last_call = time.monotonic()
 
         self.requests_count += 1

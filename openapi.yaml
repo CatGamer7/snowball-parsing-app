@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: snowball-parsing-app API
-  version: 0.2.2
+  version: 0.2.3
   description:
 servers:
 - url: http://127.0.0.1:8000
@@ -240,7 +240,104 @@ paths:
         раундов, начальная выборка = 0. selected_entities_count относится к последней попытке расширения.
         Время в UTC; started_at — начало фонового этапа после проверки токена и seeds. Завершение раньше
         max_depth нормально при отсутствии новых сущностей или постов. stop_reason объясняет успешную
-        остановку; error — сбой. Не запускать с несколькими workers.
+        остановку; error — сбой. При ручной остановке итоговый статус stopped, причина user_stopped.
+        Не запускать с несколькими workers.
+  /collection/{collection_id}/pause:
+    post:
+      tags:
+      - collection
+      operationId: pauseCollection
+      summary: Приостановить сбор
+      description: Доступна в running и paused. Возвращает paused. Уже начатый запрос VK или вызов модели может завершиться и обновить счётчики.
+      parameters:
+      - name: collection_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Текущее состояние задания после принятия команды
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionProgress'
+        '404':
+          description: Задание не найдено (COLLECTION_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Команда недоступна в текущем состоянии (COLLECTION_STATE_CONFLICT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /collection/{collection_id}/resume:
+    post:
+      tags:
+      - collection
+      operationId: resumeCollection
+      summary: Продолжить сбор
+      description: Доступна в paused и running. Возвращает running для того же задания. Записи, счётчики и время начала сохраняются.
+      parameters:
+      - name: collection_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Текущее состояние задания после принятия команды
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionProgress'
+        '404':
+          description: Задание не найдено (COLLECTION_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Команда недоступна в текущем состоянии (COLLECTION_STATE_CONFLICT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /collection/{collection_id}/stop:
+    post:
+      tags:
+      - collection
+      operationId: stopCollection
+      summary: Остановить сбор
+      description: Доступна в queued, running, paused, stopping и stopped. Возвращает stopping до завершения текущей операции или stopped при повторном вызове после остановки. Записи доступны через /records.
+      parameters:
+      - name: collection_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Текущее состояние задания после принятия команды
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionProgress'
+        '404':
+          description: Задание не найдено (COLLECTION_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Команда недоступна в текущем состоянии (COLLECTION_STATE_CONFLICT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /collection/{collection_id}/records:
     get:
       tags:
@@ -476,6 +573,7 @@ components:
               - VK_UNAVAILABLE
               - INTERNAL_ERROR
               - COLLECTION_NOT_FOUND
+              - COLLECTION_STATE_CONFLICT
             message:
               type: string
               description: Текст для пользователя
@@ -502,6 +600,9 @@ components:
           enum:
           - queued
           - running
+          - paused
+          - stopping
+          - stopped
           - completed
           - failed
           title: Status
@@ -556,6 +657,7 @@ components:
             - no_new_entities
             - no_new_records
             - record_limit
+            - user_stopped
           - type: 'null'
           title: Stop Reason
       type: object
