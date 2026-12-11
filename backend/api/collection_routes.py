@@ -15,7 +15,13 @@ from api.schemas import (
 )
 from api.vk_routes import convert_vk_error, detect_token
 from core.models import Record
-from core.jobs import CollectionProgress, CollectionRecords, job_store
+from core.jobs import (
+    CollectionCommand,
+    CollectionProgress,
+    CollectionRecords,
+    CollectionStateConflict,
+    job_store,
+)
 from services.collection import run_collection
 from vk.client import VKAPIError, VKClient
 from vk.source import VKDataSource
@@ -157,6 +163,55 @@ def get_collection_records(
     return CollectionRecords(
         collection_id=collection_id, total=total, offset=offset, limit=limit, items=items,
     )
+
+
+CONTROL_RESPONSES = {
+    404: {"model": ErrorResponse, "description": "Задание не найдено"},
+    409: {"model": ErrorResponse, "description": "Команда недоступна в текущем состоянии"},
+}
+
+
+def control_collection(collection_id: str, command: CollectionCommand) -> CollectionProgress:
+    try:
+        progress = job_store.control(collection_id, command)
+    except CollectionStateConflict as exc:
+        raise APIError(
+            409, "COLLECTION_STATE_CONFLICT",
+            f"Команда {command} недоступна для задания в состоянии {exc}.",
+        ) from None
+    if progress is None:
+        raise APIError(404, "COLLECTION_NOT_FOUND", "Задание сбора не найдено")
+    return progress
+
+
+@router.post(
+    "/{collection_id}/pause", operation_id="pauseCollection",
+    response_model=CollectionProgress, responses=CONTROL_RESPONSES,
+    summary="Приостановить сбор",
+    description="Текущая операция может завершиться. Сбор ждёт команды продолжения или остановки.",
+)
+async def pause_collection(collection_id: str) -> CollectionProgress:
+    return control_collection(collection_id, "pause")
+
+
+@router.post(
+    "/{collection_id}/resume", operation_id="resumeCollection",
+    response_model=CollectionProgress, responses=CONTROL_RESPONSES,
+    summary="Продолжить сбор",
+    description="Продолжает то же задание с сохранёнными записями и счётчиками.",
+)
+async def resume_collection(collection_id: str) -> CollectionProgress:
+    return control_collection(collection_id, "resume")
+
+
+@router.post(
+    "/{collection_id}/stop", operation_id="stopCollection",
+    response_model=CollectionProgress, responses=CONTROL_RESPONSES,
+    summary="Остановить сбор",
+    description="Возвращает состояние stopping. После завершения текущей операции статус будет stopped.",
+)
+async def stop_collection(collection_id: str) -> CollectionProgress:
+    return control_collection(collection_id, "stop")
 
 
 @router.post(

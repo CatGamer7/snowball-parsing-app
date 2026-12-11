@@ -117,4 +117,5 @@ if __name__ == "__main__":
         host=HOST,
         port=PORT,
         access_log=False,
+        timeout_graceful_shutdown=3,
     )

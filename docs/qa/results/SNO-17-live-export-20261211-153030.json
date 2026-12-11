@@ -1,0 +1,55 @@
+{
+  "created_at": "2026-12-11T08:31:07.093Z",
+  "status": "passed",
+  "phase": "completed",
+  "mode": "real Electron + backend + VK + GLiNER + production CSV writer",
+  "native_dialog": "path selection automated; no replacement of saveCsv or writeFile",
+  "checks": {
+    "token_accepted_through_ui": true,
+    "collection_started_through_ui": true,
+    "ui_and_api_progress_agree": true,
+    "complete_reference_records_loaded": true,
+    "export_preview_matches_api": true,
+    "csv_written_and_matches_all_api_records": true,
+    "settings_restored_and_token_cleared": true
+  },
+  "options": {
+    "max_depth": 1,
+    "threshold": 0.5,
+    "labels": [
+      "person",
+      "organization",
+      "city"
+    ]
+  },
+  "git_head": "3ee8c2c4d3d8dce8d6e2c5011c0e3e8e90427062",
+  "merge_head": "fc3c2eeb01951c93f7eac504676d3c9893767151",
+  "source_sha256": {
+    "backend/services/collection.py": "d07a2e5849ae428c7d94ed78dfa83d3450949f951b9db18b6eae218c2a44a76e",
+    "backend/core/jobs.py": "889822a3899cee8c566febcd5342182979fcae2116a5989d0bb7381c4e880345",
+    "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+    "frontend/src/renderer/src/components/ExportScreen.tsx": "d93f647da8bc60a9859e28e838cfccee737d6ed2f34c019317e3e090258b4c9a",
+    "frontend/src/main/export.ts": "bce5dbd7ece7a39c1b093879df10cca0950b90e9df0f3b8c82bd1cabb2d1c5aa",
+    "frontend/e2e/live/scenario.mjs": "85b11b03349e2613c4c6cdf9bedd92bb6935836196bcf482d5d601a8bc50a066",
+    "frontend/e2e/live/csv.mjs": "7e6335c6d3d3f61ac716fca030b6e1db5b9037d0b108faca34b44c83ba966d44"
+  },
+  "runtime": {
+    "electron": "39.8.10",
+    "chrome": "142.0.7444.265"
+  },
+  "collection_id": "cc907b27-d9cb-461a-9497-9ee79c1d0bc8",
+  "seed_post": "-22822305_1743994",
+  "records_count": 21,
+  "stop_reason": "max_depth",
+  "collection_duration_seconds": 64.685,
+  "csv": {
+    "records": 21,
+    "bytes": 35088,
+    "sha256": "9bd548a94918836c13e03f27c8944b3b2bf4172196920a7eb64e523ed28c0114",
+    "delimiter": ";",
+    "utf8_bom": true,
+    "matches_all_api_records": true,
+    "temporary_file_removed": true
+  },
+  "finished_at": "2026-12-11T08:32:19.529Z"
+}

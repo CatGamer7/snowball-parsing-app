@@ -1,6 +1,7 @@
-"""Interactive live UI launcher. Never writes the VK key or browser reports."""
+"""Live UI/CSV launcher: hidden VK key, no browser traces, safe JSON summary."""
 import argparse
 import asyncio
+from datetime import datetime
 from functools import partial
 import getpass
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -58,6 +59,8 @@ async def select_post(token, group):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--group", default="vk")
+    parser.add_argument("--report", type=Path, default=ROOT / "docs/qa/results" /
+                        f"SNO-17-live-export-{datetime.now():%Y%m%d-%H%M%S}.json")
     args = parser.parse_args()
     if not args.group.strip():
         parser.error("group must not be blank")
@@ -68,9 +71,15 @@ def main():
     if not node:
         raise LiveFailure("Node.js was not found")
     try:
-        with build_opener(ProxyHandler({})).open("http://127.0.0.1:8000/health", timeout=5) as response:
+        opener = build_opener(ProxyHandler({}))
+        with opener.open("http://127.0.0.1:8000/health", timeout=5) as response:
             if response.status != 200 or json.loads(response.read()).get("status") != "ok":
                 raise LiveFailure("Unexpected backend health response")
+        with opener.open("http://127.0.0.1:8000/openapi.json", timeout=5) as response:
+            paths = json.loads(response.read()).get("paths", {})
+        if any("post" not in paths.get(f"/collection/{{collection_id}}/{command}", {})
+               for command in ("pause", "resume", "stop")):
+            raise LiveFailure("Backend is outdated: restart it from the current branch with SNO-33")
     except OSError:
         raise LiveFailure("Start backend/.venv/Scripts/python.exe main.py in the first terminal") from None
 
@@ -92,7 +101,8 @@ def main():
         env.pop("DEBUG", None)
         env.pop("PWDEBUG", None)
         env.update(SNOWBALL_E2E_TOKEN=token, SNOWBALL_E2E_SEED_POST=post_id,
-                   SNOWBALL_E2E_RENDERER_URL="http://127.0.0.1:5173")
+                   SNOWBALL_E2E_RENDERER_URL="http://127.0.0.1:5173",
+                   SNOWBALL_E2E_REPORT_PATH=str(args.report.resolve()))
         process = subprocess.Popen(
             [node, str(FRONTEND / "e2e/live/scenario.mjs")], cwd=FRONTEND,
             env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

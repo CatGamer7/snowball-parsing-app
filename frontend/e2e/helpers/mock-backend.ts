@@ -1,7 +1,7 @@
 import type { BrowserContext, Route } from '@playwright/test'
 import type { CollectionProgress, CollectionRecord } from '../../src/renderer/src/api/types'
 
-// Используемые экраном ответы по контракту openapi.yaml 0.2.2 (SNO-9).
+// Используемое экраном подмножество openapi.yaml 0.2.3, без управления SNO-33.
 // При изменении контракта сверить заглушку и проверки отправляемого запроса в сценарии.
 export const MOCK = {
   validToken: 'vk1.a.mock-valid-token',
