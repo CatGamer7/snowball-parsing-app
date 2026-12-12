@@ -91,9 +91,15 @@ class Seed(APIModel):
         return self
 
 
+class ComparisonSettings(APIModel):
+    strategy: Literal["seed", "source"]
+    threshold: float = Field(ge=0, le=1)
+
+
 class Rules(APIModel):
     models: dict[str, dict[str, Any]] = Field(min_length=1)
     threshold: float = Field(ge=0, le=1)
+    comparison: ComparisonSettings | None = None
     max_depth: int = Field(default=2, ge=1, le=5)
     sample_size: int = Field(
         default=100, ge=1, le=1000,
