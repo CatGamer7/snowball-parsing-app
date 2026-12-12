@@ -5,12 +5,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from datetime import datetime, timedelta, timezone
+from pydantic import SecretStr
+
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from api.schemas import StartRequest
-from core.jobs import CollectionJobStore
+from core.jobs import CollectionJobStore, CollectionStateConflict
 from services import collection
 from services.ner import GLINER_ID, MLInferenceError, MLNotAvailable
 from vk.client import VKAPIError
@@ -31,6 +34,7 @@ class FakeClient:
         self.requests_count = 0
         self.calls = []
         self.closed = False
+        self.tokens = []
 
     async def __aenter__(self):
         return self
@@ -38,10 +42,15 @@ class FakeClient:
     async def __aexit__(self, *args):
         self.closed = True
 
+    def set_token(self, token):
+        self.tokens.append(token)
+
     async def call(self, method, **params):
         self.requests_count += 1
         self.calls.append((method, params))
         result = self.responses.get((method, params.get("q", params.get("owner_id"))), [])
+        if isinstance(result, ReplySequence):
+            result = result.take()
         if isinstance(result, Exception):
             raise result
         return {"items": [
@@ -67,30 +76,58 @@ class FakeExtractor:
         return self.outputs.get(text, [])
 
 
+class ReplySequence:
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def take(self):
+        if not self.replies:
+            raise AssertionError("Unexpected extra VK request")
+        return self.replies.pop(0)
+
+
+class FakeEncoder:
+    def __init__(self, vectors=None, failure=None):
+        self.vectors = vectors or {}
+        self.failure = failure
+        self.calls = []
+
+    def encode(self, texts):
+        self.calls.append(list(texts))
+        if self.failure:
+            raise self.failure
+        return [self.vectors[text] for text in texts]
+
+
 class EntitySelectionTests(unittest.TestCase):
     def test_normalization(self):
         self.assertEqual(collection.normalize_entity("  Ｔomsk\t CITY  "),
                          ("tomsk city", "Tomsk CITY"))
 
     def test_frequency_is_per_post_not_per_mention(self):
-        outputs = [[entity("Z"), entity("Z"), entity("a")], [entity("A")]]
-        self.assertEqual(collection.select_entities(outputs, set(), .5, 1), [("a", "a")])
+        outputs = [("p1", [entity("Z"), entity("Z"), entity("a", .6)]),
+                   ("p2", [entity("A", .95)])]
+        self.assertEqual(collection.select_entities(outputs, set(), .5, 1),
+                         [collection.SelectedEntity("a", "a", ("p1", "p2"), .95)])
 
     def test_tie_is_alphabetical(self):
-        self.assertEqual(collection.select_entities([[entity("Z"), entity("A")]], set(), .5, 2),
-                         [("a", "A"), ("z", "Z")])
+        values = collection.select_entities([("p1", [entity("Z"), entity("A")])], set(), .5, 2)
+        self.assertEqual([(e.key, e.query) for e in values], [("a", "A"), ("z", "Z")])
+        self.assertTrue(all(e.source_post_ids == ("p1",) and e.confidence == .9 for e in values))
 
     def test_filters_used_blank_long_and_low_score(self):
-        outputs = [[entity("Used"), entity(" "), entity("x" * 101), entity("low", .49),
-                    entity("edge", .5), entity("y" * 100)]]
-        self.assertEqual(collection.select_entities(outputs, {"used"}, .5, 3),
+        outputs = [("p1", [entity("Used"), entity(" "), entity("x" * 101), entity("low", .49),
+                            entity("edge", .5), entity("y" * 100)])]
+        values = collection.select_entities(outputs, {"used"}, .5, 3)
+        self.assertEqual([(e.key, e.query) for e in values],
                          [("edge", "edge"), ("y" * 100, "y" * 100)])
 
     def test_threshold_endpoints(self):
         for threshold in (0, 1):
             with self.subTest(threshold=threshold):
-                self.assertEqual(collection.select_entities([[entity("x", threshold)]],
-                                                           set(), threshold, 1), [("x", "x")])
+                self.assertEqual(collection.select_entities([("p1", [entity("x", threshold)])],
+                                                           set(), threshold, 1),
+                                 [collection.SelectedEntity("x", "x", ("p1",), threshold)])
 
     def test_bad_model_output(self):
         invalid = [None, {}, [None], [{}], [{"text": 3, "score": .9}],
@@ -98,11 +135,18 @@ class EntitySelectionTests(unittest.TestCase):
                    [entity(score=float("inf"))], [entity(score=-.1)], [entity(score=1.1)]]
         for output in invalid:
             with self.subTest(output=output), self.assertRaises(MLInferenceError):
-                collection.select_entities([output], set(), .5, 1)
+                collection.select_entities([("p1", output)], set(), .5, 1)
+
+    def test_duplicate_source_is_not_counted_twice(self):
+        values = collection.select_entities([
+            ("p1", [entity("Z")]), ("p1", [entity("Z")]),
+            ("p2", [entity("A")]), ("p3", [entity("a")])], set(), .5, 1)
+        self.assertEqual(values[0].key, "a")
+        self.assertEqual(values[0].source_post_ids, ("p2", "p3"))
 
 
 class CollectionTests(unittest.IsolatedAsyncioTestCase):
-    async def run_job(self, seeds=None, outputs=None, responses=None, failure=None, cap=5000,
+    async def run_job(self, seeds=None, outputs=None, responses=None, failure=None, cap=5000, encoder=None,
                       **rules):
         self.store = CollectionJobStore()
         self.job = self.store.create(vk_requests_count=3)
@@ -117,7 +161,7 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.wait_for(collection.run_collection(
                 self.job.collection_id, [post()] if seeds is None else seeds, 3, request,
                 store=self.store, client_factory=lambda token: self.client,
-                extractor=self.extractor,
+                extractor=self.extractor, encoder=encoder,
             ), timeout=5)
         progress = self.store.get(self.job.collection_id)
         self.assertEqual(progress.vk_requests_count, 3 + self.client.requests_count)
@@ -224,7 +268,7 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((result.status, result.error.code), ("failed", "ML_ERROR"))
 
     async def test_vk_failures_preserve_partial_records(self):
-        for failure in [VKAPIError(6, "quota"), httpx.ConnectError("offline"),
+        for failure in [VKAPIError(15, "access denied"),
                         ValueError("malformed VK response")]:
             with self.subTest(failure=type(failure).__name__):
                 result = await self.run_job(outputs={"Tomsk": [entity()]},

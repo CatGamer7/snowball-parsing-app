@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: snowball-parsing-app API
-  version: 0.2.3
+  version: 0.2.6
   description:
 servers:
 - url: http://127.0.0.1:8000
@@ -280,7 +280,7 @@ paths:
       - collection
       operationId: resumeCollection
       summary: Продолжить сбор
-      description: Доступна в paused и running. Возвращает running для того же задания. Записи, счётчики и время начала сохраняются.
+      description: Продолжает ручную паузу, повторяет запрос при vk_retry_required или возвращает текущее состояние running. При лимите или ожидании токена возвращает 409. Записи, счётчики и время начала сохраняются.
       parameters:
       - name: collection_id
         in: path
@@ -338,6 +338,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /collection/{collection_id}/token:
+    post:
+      tags: [collection]
+      operationId: replaceCollectionToken
+      summary: Обновить токен и продолжить приостановленный сбор
+      description: Доступно, когда pause.reason равно vk_token_required. После проверки нового токена возобновляет то же задание и повторяет запрос VK, на котором оно остановилось.
+      parameters:
+      - name: collection_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateRequest'
+      responses:
+        '200':
+          description: Задание возобновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionProgress'
+        '401':
+          description: Новый токен недействителен (INVALID_TOKEN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Тип токена не поддерживается (UNSUPPORTED_TOKEN_TYPE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Задание не найдено (COLLECTION_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Задание не ожидает токен (COLLECTION_STATE_CONFLICT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Некорректное тело запроса (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Проверка токена ограничена VK (VK_QUOTA_EXCEEDED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: Не удалось проверить токен через VK (VK_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /collection/{collection_id}/records:
     get:
       tags:
@@ -387,8 +454,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      description: Страница уже собранных уникальных постов, включая частичный результат running/failed.
-        Непустые тексты; максимум 100 на страницу. Данные теряются после перезапуска.
+      description: >
+        Страница уже собранных уникальных постов, включая частичные результаты.
+        Для каждого поста возвращаются глубина и происхождение при первом добавлении.
+        Начальные посты, в том числе со стен начальных сообществ и пользователей, имеют глубину 0.
+        Для постов из поиска глубина равна номеру волны, начиная с 1.
+        Запись может быть доступна до окончания волны. Максимум 100 постов на страницу.
+        Данные теряются после перезапуска.
 components:
   schemas:
     ValidateRequest:
@@ -493,6 +565,11 @@ components:
           description: 'Предлагаемая семантика для NER: минимальный score сущности, сохраняемой после
             обработки. Не является мерой схожести текстов. Применяется к результатам каждой выбранной
             модели; сам по себе не задаёт правило включения поста в выборку. Значение передаётся явно.'
+        comparison:
+          anyOf:
+          - $ref: '#/components/schemas/ComparisonSettings'
+          - type: 'null'
+          default: null
         max_depth:
           type: integer
           minimum: 1
@@ -514,6 +591,20 @@ components:
           title: Top Entities
           description: Максимум новых сущностей для поисковых запросов на каждой волне.
           default: 5
+    ComparisonSettings:
+      type: object
+      additionalProperties: false
+      required: [strategy, threshold]
+      properties:
+        strategy:
+          type: string
+          enum: [seed, source]
+          description: seed — сравнение с выборкой начальных постов; source — с постами, в которых найдена поисковая сущность. Для отбора используется максимальная оценка.
+        threshold:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Минимальная косинусная близость нового поста. Отрицательные значения близости считаются нулём.
     StartRequest:
       type: object
       required:
@@ -637,16 +728,26 @@ components:
           default: 0
           description: Число новых сущностей, выбранных для последней попытки расширения; это не сумма
             за все волны.
+        rejected_by_similarity_count:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Число отклонений при проверке близости. Один пост может проверяться в разных поисковых запросах.
         vk_requests_count:
           type: integer
           minimum: 0.0
           title: Vk Requests Count
           default: 0
           description: 'Все HTTP-попытки VK для этого запуска: проверка токена, начальные записи, стены,
-            поиск, включая неудачные. Отдельный POST /vk/validate не включается.'
+            поиск, включая неудачные запросы и повторы. Проверка токена при его замене и отдельный POST /vk/validate не включаются.'
         error:
           anyOf:
           - $ref: '#/components/schemas/CollectionFailure'
+          - type: 'null'
+        pause:
+          description: Причина системной паузы. При ручной паузе поле равно null.
+          anyOf:
+          - $ref: '#/components/schemas/CollectionPause'
           - type: 'null'
         stop_reason:
           anyOf:
@@ -658,6 +759,7 @@ components:
             - no_new_records
             - record_limit
             - user_stopped
+            - no_relevant_records
           - type: 'null'
           title: Stop Reason
       type: object
@@ -665,6 +767,19 @@ components:
       - collection_id
       - status
       title: CollectionProgress
+    CollectionPause:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [vk_rate_limit, vk_token_required, vk_retry_required]
+        retry_at:
+          description: Время автоматического повтора при лимите VK. Для запроса нового токена равно null.
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
     CollectionFailure:
       properties:
         code:
@@ -699,7 +814,7 @@ components:
           title: Limit
         items:
           items:
-            $ref: '#/components/schemas/VKPost'
+            $ref: '#/components/schemas/CollectionRecord'
           type: array
           title: Items
       type: object
@@ -710,6 +825,90 @@ components:
       - limit
       - items
       title: CollectionRecords
+    CollectionRecord:
+      allOf:
+      - $ref: '#/components/schemas/VKPost'
+      - type: object
+        required: [depth, origin]
+        properties:
+          depth:
+            type: integer
+            minimum: 0
+            description: Номер волны первого обнаружения. Начальные посты имеют глубину 0.
+          similarity:
+            anyOf:
+            - $ref: '#/components/schemas/PostSimilarity'
+            - type: 'null'
+            description: Результат сравнения для добавленного поискового поста. Для начальных постов и сборов без comparison равно null.
+          origin:
+            oneOf:
+            - $ref: '#/components/schemas/SeedPostOrigin'
+            - $ref: '#/components/schemas/SeedWallOrigin'
+            - $ref: '#/components/schemas/SearchOrigin'
+            discriminator:
+              propertyName: kind
+              mapping:
+                seed_post: '#/components/schemas/SeedPostOrigin'
+                seed_wall: '#/components/schemas/SeedWallOrigin'
+                search: '#/components/schemas/SearchOrigin'
+    PostSimilarity:
+      type: object
+      required: [score, reference_post_id]
+      properties:
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+        reference_post_id:
+          type: string
+          description: ID поста с максимальной близостью, использованного как эталон.
+    SeedPostOrigin:
+      type: object
+      description: Пост передан непосредственно в списке seeds.
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          const: seed_post
+    SeedWallOrigin:
+      type: object
+      description: Пост загружен со стены начального сообщества или пользователя.
+      required: [kind, seed_type, seed_id]
+      properties:
+        kind:
+          type: string
+          const: seed_wall
+        seed_type:
+          type: string
+          enum: [group, user]
+        seed_id:
+          type: string
+          description: ID сообщества или пользователя, полученный от VK.
+    SearchOrigin:
+      type: object
+      description: Пост впервые найден поиском по сущности.
+      required: [kind, entity, source_post_ids]
+      properties:
+        kind:
+          type: string
+          const: search
+        entity:
+          type: string
+          minLength: 1
+          description: Текст сущности, отправленный в поисковый запрос.
+        entity_confidence:
+          description: Максимальная уверенность NER для сущности среди исходных постов.
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 1
+          - type: 'null'
+        source_post_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+          description: ID уникальных постов из обработанной выборки, в которых модель нашла эту сущность.
     VKPost:
       properties:
         source:

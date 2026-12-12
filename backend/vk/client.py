@@ -9,6 +9,10 @@ API_VERSION = "5.199"
 MIN_INTERVAL = 0.34  # VK разрешает не больше ~3 запросов в секунду
 
 
+VK_AUTH_ERROR_CODES = frozenset({5, 27, 28})
+VK_RATE_LIMIT_CODES = frozenset({6, 9, 29})
+
+
 class VKAPIError(Exception):
 
     def __init__(self, code: int, message: str):
@@ -33,6 +37,9 @@ class VKClient:
         self._last_call = 0.0
         self._before_request = before_request
         self.requests_count = 0
+
+    def set_token(self, token: str) -> None:
+        self._http.headers["Authorization"] = f"Bearer {token}"
 
     async def call(self, method: str, **params) -> dict | list:
         params = {k: v for k, v in params.items() if v is not None}
