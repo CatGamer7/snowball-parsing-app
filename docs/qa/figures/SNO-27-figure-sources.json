@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-11T09:01:09.137210+00:00",
+  "measurement_date": "2026-12-05",
+  "note": "Historical measurements before SNO-33, not a new benchmark of fc3c2ee.",
+  "diagram_basis": "Backend SNO-33/fc3c2ee; main paths only; repeats and some in-flight error paths omitted.",
+  "inputs": {
+    "baseline": {
+      "file": "SNO-27-load-baseline-2026-12-05.json",
+      "sha256": "ccdf253fc14cafbc47394ccabee1820495008dc7fe5d148b3790ab92e60a6370",
+      "git_head": "8e64a9cb7f4a8e8df288c985537533274685d869",
+      "source_sha256": {
+        "backend/services/collection.py": "fa0ad4669846f50914b055c8ba2fa26b03820b2e4a781c37dd5a861717090cc1",
+        "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+        "backend/core/jobs.py": "3577c887f45def0e6e70b200a5a5602d99eeabaeb1fc9786b03252128fb2b34f",
+        "backend/api/schemas.py": "5e07c9426679bceb47f406a7eb6f1ce430adb28db9474b43ba700b0d819514d6",
+        "ml/gliner/gliner_inference.py": "ac66f982d58a84c64cc74712327507e28471a93b1679e6a9777f4b90d65c635e"
+      }
+    },
+    "extended": {
+      "file": "SNO-27-load-extended-2026-12-05.json",
+      "sha256": "f051f89fdeaf8e9505119f002221ccbbe1bcd11722c9dac1235f7df4a36fb8d5",
+      "git_head": "8e64a9cb7f4a8e8df288c985537533274685d869",
+      "source_sha256": {
+        "backend/services/collection.py": "fa0ad4669846f50914b055c8ba2fa26b03820b2e4a781c37dd5a861717090cc1",
+        "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+        "backend/core/jobs.py": "3577c887f45def0e6e70b200a5a5602d99eeabaeb1fc9786b03252128fb2b34f",
+        "backend/api/schemas.py": "5e07c9426679bceb47f406a7eb6f1ce430adb28db9474b43ba700b0d819514d6",
+        "ml/gliner/gliner_inference.py": "ac66f982d58a84c64cc74712327507e28471a93b1679e6a9777f4b90d65c635e"
+      }
+    },
+    "1000": {
+      "file": "SNO-27-load-text-1000-2026-12-05.json",
+      "sha256": "e11dfedf49046ecdca581a3008bd5c29fd998204e8bb56c3624760f36b57f544",
+      "git_head": "1493d85eae81e2431ab42f845d2ccdd59a103572",
+      "source_sha256": {
+        "backend/services/collection.py": "fa0ad4669846f50914b055c8ba2fa26b03820b2e4a781c37dd5a861717090cc1",
+        "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+        "backend/core/jobs.py": "3577c887f45def0e6e70b200a5a5602d99eeabaeb1fc9786b03252128fb2b34f",
+        "backend/api/schemas.py": "5e07c9426679bceb47f406a7eb6f1ce430adb28db9474b43ba700b0d819514d6",
+        "ml/gliner/gliner_inference.py": "ac66f982d58a84c64cc74712327507e28471a93b1679e6a9777f4b90d65c635e"
+      }
+    },
+    "4000": {
+      "file": "SNO-27-load-text-4000-2026-12-05.json",
+      "sha256": "6ebfb13ab9392d51f1f8e530b9eb1392465d4eff60f3b600c088405174936e46",
+      "git_head": "1493d85eae81e2431ab42f845d2ccdd59a103572",
+      "source_sha256": {
+        "backend/services/collection.py": "fa0ad4669846f50914b055c8ba2fa26b03820b2e4a781c37dd5a861717090cc1",
+        "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+        "backend/core/jobs.py": "3577c887f45def0e6e70b200a5a5602d99eeabaeb1fc9786b03252128fb2b34f",
+        "backend/api/schemas.py": "5e07c9426679bceb47f406a7eb6f1ce430adb28db9474b43ba700b0d819514d6",
+        "ml/gliner/gliner_inference.py": "ac66f982d58a84c64cc74712327507e28471a93b1679e6a9777f4b90d65c635e"
+      }
+    }
+  }
+}

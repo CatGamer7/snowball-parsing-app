@@ -121,6 +121,7 @@ class ErrorDetail(APIModel):
         "UNSUPPORTED_TOKEN_TYPE",
         "MODEL_NOT_FOUND",
         "COLLECTION_NOT_FOUND",
+        "COLLECTION_STATE_CONFLICT",
         "VALIDATION_ERROR",
         "VK_QUOTA_EXCEEDED",
         "VK_UNAVAILABLE",

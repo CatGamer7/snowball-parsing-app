@@ -1,3 +1,4 @@
+from asyncio import Event
 from datetime import datetime, timezone
 from itertools import islice
 from threading import Lock
@@ -7,6 +8,27 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 from vk.models import VKPost
+
+
+CollectionStatus = Literal["queued", "running", "paused", "stopping", "stopped", "completed", "failed"]
+CollectionCommand = Literal["pause", "resume", "stop"]
+
+CONTROL_TRANSITIONS: dict[CollectionCommand, dict[CollectionStatus, CollectionStatus]] = {
+    "pause": {"running": "paused", "paused": "paused"},
+    "resume": {"paused": "running", "running": "running"},
+    "stop": {
+        "queued": "stopping", "running": "stopping", "paused": "stopping",
+        "stopping": "stopping", "stopped": "stopped",
+    },
+}
+
+
+class CollectionStateConflict(Exception):
+    pass
+
+
+class CollectionStopRequested(Exception):
+    pass
 
 
 class CollectionFailure(BaseModel):
@@ -20,7 +42,7 @@ class CollectionProgress(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     collection_id: str
-    status: Literal["queued", "running", "completed", "failed"]
+    status: CollectionStatus
     started_at: datetime | None = None
     finished_at: datetime | None = None
     records_count: int = Field(default=0, ge=0)
@@ -29,7 +51,8 @@ class CollectionProgress(BaseModel):
     vk_requests_count: int = Field(default=0, ge=0)
     error: CollectionFailure | None = None
     stop_reason: Literal[
-        "max_depth", "no_text_records", "no_new_entities", "no_new_records", "record_limit"
+        "max_depth", "no_text_records", "no_new_entities", "no_new_records", "record_limit",
+        "user_stopped",
     ] | None = None
 
 
@@ -48,6 +71,7 @@ class CollectionJobStore:
         self._jobs: dict[str, CollectionProgress] = {}
         self._lock = Lock()
         self._records: dict[str, dict[str, VKPost]] = {}
+        self._pause_waiters: dict[str, Event] = {}
 
     def create(self, vk_requests_count: int = 0) -> CollectionProgress:
         job = CollectionProgress(
@@ -70,6 +94,8 @@ class CollectionJobStore:
     def start(self, collection_id: str) -> None:
         with self._lock:
             job = self._jobs[collection_id]
+            if job.status == "stopping":
+                return
             if job.status != "queued":
                 raise ValueError("Задание уже запущено или завершено")
 
@@ -79,6 +105,35 @@ class CollectionJobStore:
                     "started_at": datetime.now(timezone.utc),
                 }
             )
+
+    def control(self, collection_id: str, command: CollectionCommand) -> CollectionProgress | None:
+        """Вызывать из того же event loop, в котором работает сбор."""
+        with self._lock:
+            job = self._jobs.get(collection_id)
+            if job is None:
+                return None
+            status = CONTROL_TRANSITIONS[command].get(job.status)
+            if status is None:
+                raise CollectionStateConflict(job.status)
+
+            job = job.model_copy(update={"status": status})
+            self._jobs[collection_id] = job
+            if status != "paused":
+                waiter = self._pause_waiters.pop(collection_id, None)
+                if waiter is not None:
+                    waiter.set()
+            return job
+
+    async def checkpoint(self, collection_id: str) -> None:
+        while True:
+            with self._lock:
+                status = self._jobs[collection_id].status
+                if status == "stopping":
+                    raise CollectionStopRequested
+                if status != "paused":
+                    return
+                waiter = self._pause_waiters.setdefault(collection_id, Event())
+            await waiter.wait()
 
     def update_counts(
         self,
@@ -101,16 +156,16 @@ class CollectionJobStore:
 
         with self._lock:
             job = self._jobs[collection_id]
-            if job.status != "running":
-                raise ValueError("Обновлять можно только выполняющееся задание")
+            if job.status not in {"running", "paused", "stopping"}:
+                raise ValueError("Обновлять можно только активное задание")
 
             self._jobs[collection_id] = job.model_copy(update=values)
 
     def add_records(self, collection_id: str, posts: list[VKPost], *, limit: int) -> None:
         with self._lock:
             job = self._jobs[collection_id]
-            if job.status != "running":
-                raise ValueError("Добавлять записи можно только в выполняющееся задание")
+            if job.status not in {"running", "paused", "stopping"}:
+                raise ValueError("Добавлять записи можно только в активное задание")
             records = self._records[collection_id]
             for post in posts:
                 if not isinstance(post, VKPost):
@@ -140,12 +195,18 @@ class CollectionJobStore:
     ) -> None:
         with self._lock:
             job = self._jobs[collection_id]
-            if job.status != "running":
-                raise ValueError("Завершать можно только выполняющееся задание")
+            if job.status not in {"running", "paused", "stopping"}:
+                raise ValueError("Завершать можно только активное задание")
+
+            status = "failed" if error is not None else "completed"
+            if job.status == "stopping":
+                status = "stopped"
+                error = None
+                stop_reason = "user_stopped"
 
             self._jobs[collection_id] = job.model_copy(
                 update={
-                    "status": "failed" if error is not None else "completed",
+                    "status": status,
                     "finished_at": datetime.now(timezone.utc),
                     "error": error,
                     "stop_reason": stop_reason,
