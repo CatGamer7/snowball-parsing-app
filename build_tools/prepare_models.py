@@ -1,4 +1,4 @@
-"""Собирает минимальный автономный HF-кэш двух моделей, без токенов и symlink."""
+"""Собирает минимальный автономный HF-кэш для инференса, без токенов и symlink."""
 import argparse
 import fnmatch
 import hashlib
@@ -8,6 +8,10 @@ import shutil
 
 REPOSITORIES = {
     "urchade/gliner_multi-v2.1": ["*.json", "*.txt", "*.model", "pytorch_model.bin", "README*", "LICENSE*"],
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": [
+        "config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json",
+        "sentencepiece.bpe.model", "special_tokens_map.json", "README*", "LICENSE*",
+    ],
     "microsoft/mdeberta-v3-base": ["*.json", "*.txt", "*.model", "README*", "LICENSE*"],
 }
 
@@ -58,7 +62,13 @@ def prepare(destination: Path, *, local_only: bool = False):
         files = copy_snapshot(snapshot, repo_dir / "snapshots" / revision, patterns)
         (repo_dir / "refs").mkdir(parents=True)
         (repo_dir / "refs/main").write_text(revision, encoding="utf-8")
-        required = [config, "pytorch_model.bin"] if repo.startswith("urchade/") else [config, "spm.model"]
+        required = [config]
+        if repo.startswith("urchade/"):
+            required.append("pytorch_model.bin")
+        elif repo.startswith("sentence-transformers/"):
+            required.extend(["model.safetensors", "tokenizer.json"])
+        else:
+            required.append("spm.model")
         for name in required:
             if not (repo_dir / "snapshots" / revision / name).is_file():
                 raise RuntimeError(f"Missing model file: {repo}/{name}")

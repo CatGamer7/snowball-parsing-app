@@ -29,7 +29,7 @@ logging.basicConfig(
 
 logger = logging.getLogger("snowball.api")
 
-app = FastAPI(title="snowball-parsing-app")
+app = FastAPI(title="snowball-parsing-app", version="0.2.6")
 
 app.add_exception_handler(APIError, api_error_handler)
 

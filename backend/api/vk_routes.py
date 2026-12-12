@@ -10,7 +10,7 @@ from api.schemas import (
     ValidateResponse,
     VKUserInfo,
 )
-from vk.client import VKAPIError, VKClient
+from vk.client import VK_AUTH_ERROR_CODES, VK_RATE_LIMIT_CODES, VKAPIError, VKClient
 
 
 logger = logging.getLogger("snowball.api")
@@ -19,14 +19,14 @@ router = APIRouter(prefix="/vk", tags=["vk"])
 
 
 def convert_vk_error(exc: VKAPIError) -> APIError:
-    if exc.code in {5, 27, 28}:
+    if exc.code in VK_AUTH_ERROR_CODES:
         return APIError(
             status_code=401,
             code="INVALID_TOKEN",
             message="Токен VK недействителен или не прошёл авторизацию",
         )
 
-    if exc.code in {6, 9, 29}:
+    if exc.code in VK_RATE_LIMIT_CODES:
         return APIError(
             status_code=429,
             code="VK_QUOTA_EXCEEDED",

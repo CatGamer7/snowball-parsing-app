@@ -11,9 +11,10 @@ from api.schemas import (
     GLiNERSettings,
     StartRequest,
     StartResponse,
+    ValidateRequest,
     WikiNeuralSettings,
 )
-from api.vk_routes import convert_vk_error, detect_token
+from api.vk_routes import convert_vk_error, detect_token, validate_token
 from core.models import Record
 from core.jobs import (
     CollectionCommand,
@@ -198,7 +199,7 @@ async def pause_collection(collection_id: str) -> CollectionProgress:
     "/{collection_id}/resume", operation_id="resumeCollection",
     response_model=CollectionProgress, responses=CONTROL_RESPONSES,
     summary="Продолжить сбор",
-    description="Продолжает то же задание с сохранёнными записями и счётчиками.",
+    description="Продолжает ручную паузу или повторяет запрос после сбоя связи. При лимите или ожидании токена возвращает 409.",
 )
 async def resume_collection(collection_id: str) -> CollectionProgress:
     return control_collection(collection_id, "resume")
@@ -212,6 +213,35 @@ async def resume_collection(collection_id: str) -> CollectionProgress:
 )
 async def stop_collection(collection_id: str) -> CollectionProgress:
     return control_collection(collection_id, "stop")
+
+
+@router.post(
+    "/{collection_id}/token", operation_id="replaceCollectionToken",
+    response_model=CollectionProgress,
+    responses={
+        **CONTROL_RESPONSES,
+        **{status: {"model": ErrorResponse} for status in (401, 403, 422, 429, 502)},
+    },
+    summary="Обновить токен и продолжить приостановленный сбор",
+)
+async def replace_collection_token(collection_id: str, request: ValidateRequest) -> CollectionProgress:
+    job = job_store.get(collection_id)
+    if job is None:
+        raise APIError(404, "COLLECTION_NOT_FOUND", "Задание сбора не найдено")
+    pause = job.pause
+    if pause is None or pause.reason != "vk_token_required":
+        raise APIError(409, "COLLECTION_STATE_CONFLICT", "Задание не ожидает новый токен VK.")
+
+    await validate_token(request.token.get_secret_value())
+    try:
+        job = job_store.replace_token(collection_id, request.token, pause)
+    except CollectionStateConflict:
+        raise APIError(
+            409, "COLLECTION_STATE_CONFLICT", "Состояние задания изменилось во время проверки токена.",
+        ) from None
+    if job is None:
+        raise APIError(404, "COLLECTION_NOT_FOUND", "Задание сбора не найдено")
+    return job
 
 
 @router.post(
