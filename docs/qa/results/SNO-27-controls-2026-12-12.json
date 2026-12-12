@@ -1,0 +1,117 @@
+{
+  "created_at": "2026-12-12T08:49:41.478408+00:00",
+  "environment": {
+    "git_head": "3343ae79649f969001a982e875e108e90ea0d0f8",
+    "merge_head": "5ceb945849531960b8b0a357615ac9e31b323ea9",
+    "source_sha256": {
+      "backend/services/collection.py": "aea9c320cf85a405ed365504c84456d4ae8917bd4ba386986491bdcab802cf38",
+      "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+      "backend/core/jobs.py": "e6e1738fea9fce1392eb47e921ece1fc5b21fbf20edb39a935aac857d82d7e55",
+      "backend/vk/client.py": "125dc689f5ed82a8306c1bddd1d254ff9ba80371d193e765b14caefb2145b16f",
+      "ml/gliner/gliner_inference.py": "ac66f982d58a84c64cc74712327507e28471a93b1679e6a9777f4b90d65c635e",
+      "backend/scripts/check_collection_controls.py": "5a8d3ade2deee4cce1ddb60582ee08f0f8b7dbca9bba612818ac70ce96ad89aa"
+    },
+    "python": "3.14.3",
+    "device": "cpu",
+    "model": "urchade/gliner_multi-v2.1",
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "gliner": "0.2.30",
+      "transformers": "5.22.2"
+    },
+    "notes": "Real inference outputs held briefly at the return boundary; outputs are never replaced."
+  },
+  "cases": [
+    {
+      "case": "stop_queued",
+      "checks": {
+        "terminal state is stopped/user_stopped without error": true,
+        "actual NER count matches controlled stop boundary": true,
+        "stop records finish time": true,
+        "queued stop does not start VK or NER": true,
+        "queued stop has no collected records": true,
+        "stopping before search makes no VK calls": true,
+        "repeated stop is idempotent": true,
+        "resume after stopped is rejected": true
+      },
+      "status": "passed",
+      "phase": "completed",
+      "real_ner_attempts": 0,
+      "real_ner_completed": 0,
+      "final_collection_status": "stopped",
+      "stop_reason": "user_stopped",
+      "collection_error_code": null,
+      "records_count": 0,
+      "simulated_vk_calls": 0,
+      "real_vk_calls": 0,
+      "wall_seconds": 0.003
+    },
+    {
+      "case": "pause_resume_stop",
+      "checks": {
+        "pause returns paused": true,
+        "pause preserves start time and records": true,
+        "checkpoint holds collection after one actual inference": true,
+        "progress remains unchanged while waiting in pause": true,
+        "resume preserves job and data": true,
+        "stop first returns stopping": true,
+        "terminal state is stopped/user_stopped without error": true,
+        "actual NER count matches controlled stop boundary": true,
+        "stop records finish time": true,
+        "start/finish timestamps remain valid": true,
+        "partial records remain available after stop": true,
+        "stopped records match original seeds": true,
+        "collection client closed": true,
+        "stopping before search makes no VK calls": true,
+        "repeated stop is idempotent": true,
+        "resume after stopped is rejected": true
+      },
+      "status": "passed",
+      "phase": "completed",
+      "real_ner_attempts": 2,
+      "real_ner_completed": 2,
+      "final_collection_status": "stopped",
+      "stop_reason": "user_stopped",
+      "collection_error_code": null,
+      "records_count": 3,
+      "simulated_vk_calls": 0,
+      "real_vk_calls": 0,
+      "wall_seconds": 0.437
+    },
+    {
+      "case": "pause_stop",
+      "checks": {
+        "pause returns paused": true,
+        "pause preserves start time and records": true,
+        "checkpoint holds collection after one actual inference": true,
+        "progress remains unchanged while waiting in pause": true,
+        "stop from pause returns stopping": true,
+        "terminal state is stopped/user_stopped without error": true,
+        "actual NER count matches controlled stop boundary": true,
+        "stop records finish time": true,
+        "start/finish timestamps remain valid": true,
+        "partial records remain available after stop": true,
+        "stopped records match original seeds": true,
+        "collection client closed": true,
+        "stopping before search makes no VK calls": true,
+        "repeated stop is idempotent": true,
+        "resume after stopped is rejected": true
+      },
+      "status": "passed",
+      "phase": "completed",
+      "real_ner_attempts": 1,
+      "real_ner_completed": 1,
+      "final_collection_status": "stopped",
+      "stop_reason": "user_stopped",
+      "collection_error_code": null,
+      "records_count": 3,
+      "simulated_vk_calls": 0,
+      "real_vk_calls": 0,
+      "wall_seconds": 0.84
+    }
+  ],
+  "status": "passed",
+  "mode": "real GLiNER; controlled VK and inference return boundaries",
+  "warmup_seconds": 42.593,
+  "finished_at": "2026-12-12T08:50:25.994238+00:00"
+}
