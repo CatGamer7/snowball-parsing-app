@@ -13,6 +13,7 @@ hidden = [
     "gliner", "gliner.model", "torch", "transformers", "sentencepiece", "safetensors.torch",
     "transformers.models.auto.configuration_auto", "transformers.models.auto.modeling_auto",
     "transformers.models.auto.tokenization_auto",
+    "transformers.models.bert.configuration_bert", "transformers.models.bert.modeling_bert",
     "transformers.models.deberta_v2.configuration_deberta_v2",
     "transformers.models.deberta_v2.modeling_deberta_v2",
     "transformers.models.deberta_v2.tokenization_deberta_v2",

@@ -88,7 +88,9 @@ class CollectionAPITests(unittest.IsolatedAsyncioTestCase):
         body = response.json()
         self.assertEqual((body["total"], body["offset"], body["limit"]), (3, 1, 1))
         self.assertEqual(body["items"], [{"source": "vk", "kind": "post", "id": "-1_2",
-                                          "owner_id": -1, "text": "post 2", "date": 2}])
+                                          "owner_id": -1, "text": "post 2", "date": 2,
+                                          "depth": 0, "origin": {"kind": "seed_post"},
+                                          "similarity": None}])
         for query in ("offset=3", "offset=100", "limit=100"):
             with self.subTest(query=query):
                 response = await self.client.get(self.path + "/records?" + query)

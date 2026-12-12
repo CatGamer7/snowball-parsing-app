@@ -17,11 +17,16 @@ def main() -> int:
         os.environ["SNOWBALL_BUILD_CHECK"] = "1"
         # Проверяем настоящую модель и токенизатор без VK и без загрузок из сети.
         from services.ner import ner_extractor
+        from services.similarity import best_match, similarity_encoder
         entities = ner_extractor.extract(
             "Иван Петров выступил в Москве на встрече компании Яндекс.",
             ["person", "organization", "city"], .5,
         )
-        print(f"SNOWBALL_ML_OK entities={len(entities)}", flush=True)
+        vectors = similarity_encoder.encode(["Публикации о науке", "Публикации о науке"])
+        _, score = best_match(vectors[0], {"reference": vectors[1]})
+        if score < 0.99:
+            raise RuntimeError("Энкодер вернул неожиданную близость одинаковых текстов.")
+        print(f"SNOWBALL_ML_OK entities={len(entities)} similarity={score:.3f}", flush=True)
         return 0
 
     import uvicorn

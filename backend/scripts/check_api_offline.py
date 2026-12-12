@@ -68,7 +68,9 @@ def main():
     paths = ["backend/api/collection_routes.py", "backend/api/schemas.py", "backend/api/vk_routes.py",
              "backend/api/errors.py", "backend/core/jobs.py", "backend/services/collection.py",
              "backend/vk/client.py", "openapi.yaml", "backend/tests/test_api_regression.py",
-             "backend/tests/test_collection_controls_api.py", "backend/tests/test_collection_api.py"]
+             "backend/tests/test_collection_controls_api.py", "backend/tests/test_collection_api.py",
+             "backend/tests/test_api_release.py", "backend/services/similarity.py",
+             "backend/scripts/check_api_offline.py"]
     status = "failed" if not result.wasSuccessful() else (
         "passed_with_known_defect" if result.expectedFailures else "passed")
     report = {
