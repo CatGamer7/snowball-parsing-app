@@ -1,0 +1,63 @@
+{
+  "created_at": "2026-12-12T09:26:04.736Z",
+  "status": "passed",
+  "phase": "completed",
+  "mode": "real Electron + backend + VK + GLiNER + production CSV writer",
+  "native_dialog": "path selection automated; no replacement of saveCsv or writeFile",
+  "checks": {
+    "token_accepted_through_ui": true,
+    "collection_started_through_ui": true,
+    "ui_and_api_progress_agree": true,
+    "complete_reference_records_loaded": true,
+    "record_depth_origin_and_disabled_similarity_match_api_026": true,
+    "export_preview_matches_api": true,
+    "csv_written_and_matches_all_api_records": true,
+    "settings_restored_and_token_cleared": true
+  },
+  "options": {
+    "max_depth": 1,
+    "threshold": 0.5,
+    "labels": [
+      "person",
+      "organization",
+      "city"
+    ]
+  },
+  "git_head": "d5972b7357536747d8f67e15f82bfeb9bbd4efae",
+  "merge_head": "5ceb945849531960b8b0a357615ac9e31b323ea9",
+  "backend_api_version": "0.2.6",
+  "source_sha256": {
+    "backend/services/collection.py": "aea9c320cf85a405ed365504c84456d4ae8917bd4ba386986491bdcab802cf38",
+    "backend/core/jobs.py": "e6e1738fea9fce1392eb47e921ece1fc5b21fbf20edb39a935aac857d82d7e55",
+    "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+    "backend/api/schemas.py": "9ef126c74f49a899b5a97e51cd4f5a1497d61b01ebd965d592dc69a8a335cdd0",
+    "backend/api/collection_routes.py": "8a1e7a47c6d0d91aa7e7b9a8f63ab0b422c3c94619c9f7ec954093fba0fad5c4",
+    "frontend/src/renderer/src/api/client.ts": "949a608f2673fad4ab9836dcc48f43b3049d4fe5db9a175e163eb9a5ca574a54",
+    "frontend/src/renderer/src/components/CollectionScreen.tsx": "cb8f006689e6a09eca389eed9beb68e53737eefb9ceaa3969aacf749a02f7bf8",
+    "frontend/src/renderer/src/components/ExportScreen.tsx": "d93f647da8bc60a9859e28e838cfccee737d6ed2f34c019317e3e090258b4c9a",
+    "frontend/src/main/export.ts": "bce5dbd7ece7a39c1b093879df10cca0950b90e9df0f3b8c82bd1cabb2d1c5aa",
+    "frontend/e2e/live/scenario.mjs": "bbfd3d12fd4f6a747aac139658a79eec451784df626fc74e01f5e559388927fe",
+    "frontend/e2e/live/run.py": "08647b4706c5600c71fba3e9b21dccc10ee812b9d17ff9a6a1db7115b9537376",
+    "openapi.yaml": "e61cf4403236aaf67672fab1c5249cb5049fbb04dbd9528455c9a25c64f76267",
+    "frontend/e2e/live/csv.mjs": "bc27bf4152b21e58af508c21627223f8e5e2e37f7529b4662d1e0a56312c0f21"
+  },
+  "runtime": {
+    "electron": "39.8.10",
+    "chrome": "142.0.7444.265"
+  },
+  "collection_id": "4f4d3f38-089d-45ad-8e50-0803a2aec6a6",
+  "seed_post": "-22822305_1743994",
+  "records_count": 21,
+  "stop_reason": "max_depth",
+  "collection_duration_seconds": 24.042,
+  "csv": {
+    "records": 21,
+    "bytes": 55151,
+    "sha256": "55325800010a578a6383c6c448a72c8709dbccba14dbe2967e45ebc5aac7a273",
+    "delimiter": ";",
+    "utf8_bom": true,
+    "matches_all_api_records": true,
+    "temporary_file_removed": true
+  },
+  "finished_at": "2026-12-12T09:26:34.799Z"
+}

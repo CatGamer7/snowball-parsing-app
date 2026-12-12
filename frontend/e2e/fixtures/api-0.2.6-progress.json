@@ -1,0 +1,58 @@
+{
+  "contract_version": "0.2.6",
+  "base": {
+    "collection_id": "mock-collection-1",
+    "status": "running",
+    "started_at": "2026-12-12T08:00:00Z",
+    "finished_at": null,
+    "records_count": 12,
+    "expansion_level": 1,
+    "selected_entities_count": 1,
+    "vk_requests_count": 5,
+    "rejected_by_similarity_count": 2,
+    "error": null,
+    "pause": null,
+    "stop_reason": null
+  },
+  "cases": [
+    { "id": "manual-pause", "override": { "status": "paused" } },
+    {
+      "id": "rate-limit-pause",
+      "override": {
+        "status": "paused",
+        "pause": { "reason": "vk_rate_limit", "retry_at": "2026-12-12T08:05:00Z" }
+      }
+    },
+    {
+      "id": "token-required-pause",
+      "override": {
+        "status": "paused",
+        "pause": { "reason": "vk_token_required", "retry_at": null }
+      }
+    },
+    {
+      "id": "retry-required-pause",
+      "override": {
+        "status": "paused",
+        "pause": { "reason": "vk_retry_required", "retry_at": null }
+      }
+    },
+    { "id": "stopping", "override": { "status": "stopping" } },
+    {
+      "id": "stopped",
+      "override": {
+        "status": "stopped",
+        "finished_at": "2026-12-12T08:01:00Z",
+        "stop_reason": "user_stopped"
+      }
+    },
+    {
+      "id": "no-relevant-records",
+      "override": {
+        "status": "completed",
+        "finished_at": "2026-12-12T08:01:00Z",
+        "stop_reason": "no_relevant_records"
+      }
+    }
+  ]
+}

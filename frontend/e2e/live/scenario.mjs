@@ -59,15 +59,28 @@ async function run() {
   }
   summary.git_head = revision('HEAD')
   summary.merge_head = revision('-q', '--verify', 'MERGE_HEAD')
+  const schemaReply = await fetch('http://127.0.0.1:8000/openapi.json', {
+    signal: AbortSignal.timeout(5000)
+  })
+  requireCheck(schemaReply.ok, 'Backend schema is unavailable')
+  const schema = await schemaReply.json()
+  summary.backend_api_version = schema.info?.version
+  requireCheck(summary.backend_api_version === '0.2.6', 'Expected backend API 0.2.6')
   summary.source_sha256 = Object.fromEntries(
     await Promise.all(
       [
         'backend/services/collection.py',
         'backend/core/jobs.py',
         'backend/services/ner.py',
+        'backend/api/schemas.py',
+        'backend/api/collection_routes.py',
+        'frontend/src/renderer/src/api/client.ts',
+        'frontend/src/renderer/src/components/CollectionScreen.tsx',
         'frontend/src/renderer/src/components/ExportScreen.tsx',
         'frontend/src/main/export.ts',
         'frontend/e2e/live/scenario.mjs',
+        'frontend/e2e/live/run.py',
+        'openapi.yaml',
         'frontend/e2e/live/csv.mjs'
       ].map(async (path) => [
         path,
@@ -250,6 +263,29 @@ async function run() {
     'Reference IDs are not unique'
   )
   summary.checks.complete_reference_records_loaded = true
+  const allIds = new Set(allRecords.map((item) => item.id))
+  requireCheck(
+    allRecords.every((item) => {
+      if (!Number.isInteger(item.depth) || item.depth < 0 || item.depth > 1) return false
+      if (item.similarity !== null) return false // comparison is disabled in this UI form.
+      if (item.origin?.kind === 'seed_post') return item.depth === 0 && item.id === postId
+      return (
+        item.depth === 1 &&
+        item.origin?.kind === 'search' &&
+        typeof item.origin.entity === 'string' &&
+        item.origin.entity.trim() &&
+        typeof item.origin.entity_confidence === 'number' &&
+        item.origin.entity_confidence >= 0.5 &&
+        item.origin.entity_confidence <= 1 &&
+        Array.isArray(item.origin.source_post_ids) &&
+        item.origin.source_post_ids.length > 0 &&
+        item.origin.source_post_ids.every((id) => allIds.has(id))
+      )
+    }),
+    'Record depth/origin/similarity do not match the one-seed, one-wave API 0.2.6 run'
+  )
+  summary.checks.record_depth_origin_and_disabled_similarity_match_api_026 = true
+  console.log('PASS live metadata: depth, NER sources and disabled similarity match API 0.2.6')
   summary.phase = 'export_screen'
   await page.getByRole('button', { name: 'Экспорт результатов', exact: true }).click()
   await page.getByRole('heading', { name: 'Экспорт результатов' }).waitFor()

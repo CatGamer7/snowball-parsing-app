@@ -1,7 +1,7 @@
 import type { BrowserContext, Route } from '@playwright/test'
 import type { CollectionProgress, CollectionRecord } from '../../src/renderer/src/api/types'
 
-// Используемое экраном подмножество openapi.yaml 0.2.3, без управления SNO-33.
+// Базовые ответы API 0.2.6; новые состояния проверяются в release-contract.spec.ts.
 // При изменении контракта сверить заглушку и проверки отправляемого запроса в сценарии.
 export const MOCK = {
   validToken: 'vk1.a.mock-valid-token',
@@ -60,7 +60,7 @@ export interface MockBackendOptions {
 export function collectionProgress(
   status: CollectionProgress['status'],
   overrides: Partial<CollectionProgress> = {}
-): CollectionProgress {
+): CollectionProgress & { rejected_by_similarity_count: number; pause: null } {
   const done = status === 'completed' || status === 'failed'
   return {
     collection_id: MOCK.collectionId,
@@ -71,6 +71,8 @@ export function collectionProgress(
     expansion_level: status === 'completed' ? 2 : 0,
     selected_entities_count: status === 'completed' ? 1 : 0,
     vk_requests_count: status === 'queued' ? 3 : status === 'completed' ? 5 : 4,
+    rejected_by_similarity_count: 0,
+    pause: null,
     error: status === 'failed' ? { code: 'ML_NOT_AVAILABLE', message: 'Модель недоступна' } : null,
     stop_reason: status === 'completed' ? 'max_depth' : null,
     ...overrides

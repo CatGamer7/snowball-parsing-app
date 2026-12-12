@@ -67,6 +67,31 @@ test.afterEach(async () => {
   await current?.app.close()
 })
 
+test('API 0.2.6: метаданные depth/origin/similarity не ломают предпросмотр и CSV', async ({}, info) => {
+  const items = records(3)
+  Object.assign(items[0], { depth: 0, origin: { kind: 'seed_post' }, similarity: null })
+  Object.assign(items[1], {
+    depth: 1,
+    origin: { kind: 'search', entity: 'Томск', entity_confidence: 0.9, source_post_ids: ['-1_1'] },
+    similarity: { score: 0.8, reference_post_id: '-1_1' }
+  })
+  Object.assign(items[2], {
+    depth: 0,
+    origin: { kind: 'seed_wall', seed_type: 'group', seed_id: '1' },
+    similarity: null
+  })
+  const page = await openExport({ records: items })
+  await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(3)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  const bytes = await saveCsv(page, info.outputPath('api-0.2.6.csv'))
+  expect(bytes.toString('utf8')).toBe(
+    '"Текст","Источник"\r\n' +
+      '"Запись 1","https://vk.com/wall-1_1"\r\n' +
+      '"Запись 2","https://vk.com/wall-1_2"\r\n' +
+      '"Запись 3","https://vk.com/wall-1_3"\r\n'
+  )
+})
+
 test('экспорт: первые три записи, метрики и ссылки на источники', async () => {
   const page = await openExport()
   await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(3)

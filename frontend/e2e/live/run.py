@@ -76,10 +76,13 @@ def main():
             if response.status != 200 or json.loads(response.read()).get("status") != "ok":
                 raise LiveFailure("Unexpected backend health response")
         with opener.open("http://127.0.0.1:8000/openapi.json", timeout=5) as response:
-            paths = json.loads(response.read()).get("paths", {})
+            schema = json.loads(response.read())
+            paths = schema.get("paths", {})
+        if schema.get("info", {}).get("version") != "0.2.6":
+            raise LiveFailure("Expected backend API 0.2.6; restart backend from the current branch")
         if any("post" not in paths.get(f"/collection/{{collection_id}}/{command}", {})
-               for command in ("pause", "resume", "stop")):
-            raise LiveFailure("Backend is outdated: restart it from the current branch with SNO-33")
+               for command in ("pause", "resume", "stop", "token")):
+            raise LiveFailure("Backend API routes are outdated; restart it from the current branch")
     except OSError:
         raise LiveFailure("Start backend/.venv/Scripts/python.exe main.py in the first terminal") from None
 
