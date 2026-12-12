@@ -1,0 +1,255 @@
+.token-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.token-guide-trigger,
+.token-guide-dismiss,
+.token-guide-tabs button {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.token-guide-trigger {
+  color: #1f4e9e;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.token-guide {
+  --guide-accent: #1f4e9e;
+  --guide-border: #c9d2de;
+  --guide-text: #3a4757;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(16px, 5vw, 60px) 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: #1b2430;
+  background: #eef2f7;
+  border: 0;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.token-guide-card {
+  width: min(100%, 800px);
+  margin: 0 auto;
+  padding: 28px clamp(16px, 5vw, 39px) 39px;
+  background: #fff;
+  border: 1.5px solid var(--guide-border);
+  border-radius: 14px;
+}
+
+.token-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.token-guide-header h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.token-guide-dismiss {
+  min-width: 24px;
+  font-size: 20px;
+}
+
+.token-guide-tabs {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid var(--guide-border);
+}
+
+.token-guide-tabs button {
+  flex: 0 1 250px;
+  min-height: 45px;
+  padding: 8px;
+  color: var(--guide-text);
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.token-guide-tabs button:nth-child(2) {
+  flex-basis: 230px;
+}
+
+.token-guide-tabs button[aria-selected='true'] {
+  color: var(--guide-accent);
+  border-bottom-color: var(--guide-accent);
+}
+
+.token-guide p {
+  margin: 0;
+  color: var(--guide-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.token-guide .token-guide-intro {
+  margin: 18px 0 22px;
+  max-width: 685px;
+}
+
+.token-guide-steps {
+  display: grid;
+  gap: 19px;
+  list-style: none;
+  margin: 0 0 32px;
+  padding: 0;
+}
+
+.token-guide-steps li {
+  position: relative;
+  min-height: 51px;
+  padding: 3px 0 0 44px;
+}
+
+.token-guide-steps li:not(:last-child)::after {
+  position: absolute;
+  top: 35px;
+  bottom: -16px;
+  left: 14px;
+  width: 2px;
+  background: var(--guide-border);
+  content: '';
+}
+
+.token-guide-step-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: #fff;
+  background: var(--guide-accent);
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.token-guide-steps h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.token-guide-steps p {
+  max-width: 615px;
+}
+
+.token-guide .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 15px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.token-guide .button-outline {
+  color: var(--guide-accent);
+  border-color: var(--guide-accent);
+}
+
+.token-guide .button-primary {
+  background: var(--guide-accent);
+  border-color: var(--guide-accent);
+}
+
+.token-guide-steps .button {
+  width: min(100%, 230px);
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+
+.token-guide-note {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-height: 68px;
+  margin-bottom: 16px;
+  padding: 14px 15px;
+  background: #eaf1fb;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.token-guide-note img {
+  justify-self: center;
+  margin-top: 3px;
+}
+
+.token-guide-note strong {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.token-guide-note p {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.token-guide-note-warning {
+  color: #5b3a00;
+  background: #fff4dd;
+}
+
+.token-guide-note-warning p {
+  color: inherit;
+}
+
+.token-guide-note-privacy {
+  background: #f4f7fb;
+}
+
+.token-guide-note-outline {
+  min-height: 60px;
+  padding-block: 11px;
+  background: #fff;
+  border-color: var(--guide-border);
+}
+
+.token-guide-note-outline p {
+  max-width: 510px;
+}
+
+.token-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.token-guide-actions .button-primary {
+  min-width: 180px;
+}
+
+.token-guide a:focus-visible {
+  outline: 2px solid var(--guide-accent);
+  outline-offset: 3px;
+}
