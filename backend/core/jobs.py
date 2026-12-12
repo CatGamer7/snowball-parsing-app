@@ -2,7 +2,7 @@ from asyncio import Event
 from datetime import datetime, timezone
 from itertools import islice
 from threading import Lock
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -56,12 +56,45 @@ class CollectionProgress(BaseModel):
     ] | None = None
 
 
+class SeedPostOrigin(BaseModel):
+    """Пост передан непосредственно в списке seeds."""
+
+    kind: Literal["seed_post"]
+
+
+class SeedWallOrigin(BaseModel):
+    """Пост загружен со стены начального сообщества или пользователя."""
+
+    kind: Literal["seed_wall"]
+    seed_type: Literal["group", "user"]
+    seed_id: str = Field(description="ID сообщества или пользователя, полученный от VK.")
+
+
+class SearchOrigin(BaseModel):
+    """Пост впервые найден поиском по сущности."""
+
+    kind: Literal["search"]
+    entity: str = Field(min_length=1, description="Текст сущности, отправленный в поисковый запрос.")
+    source_post_ids: tuple[str, ...] = Field(
+        min_length=1,
+        description="ID уникальных постов из обработанной выборки, в которых модель нашла эту сущность.",
+    )
+
+
+RecordOrigin = Annotated[SeedPostOrigin | SeedWallOrigin | SearchOrigin, Field(discriminator="kind")]
+
+
+class CollectionRecord(VKPost):
+    depth: int = Field(ge=0, description="Номер волны первого обнаружения. Начальные посты имеют глубину 0.")
+    origin: RecordOrigin
+
+
 class CollectionRecords(BaseModel):
     collection_id: str
     total: int
     offset: int
     limit: int
-    items: list[VKPost]
+    items: list[CollectionRecord]
 
 
 class CollectionJobStore:
@@ -70,7 +103,7 @@ class CollectionJobStore:
     def __init__(self):
         self._jobs: dict[str, CollectionProgress] = {}
         self._lock = Lock()
-        self._records: dict[str, dict[str, VKPost]] = {}
+        self._records: dict[str, dict[str, CollectionRecord]] = {}
         self._pause_waiters: dict[str, Event] = {}
 
     def create(self, vk_requests_count: int = 0) -> CollectionProgress:
@@ -161,7 +194,13 @@ class CollectionJobStore:
 
             self._jobs[collection_id] = job.model_copy(update=values)
 
-    def add_records(self, collection_id: str, posts: list[VKPost], *, limit: int) -> None:
+    def add_records(
+        self, collection_id: str, posts: list[VKPost], *, limit: int,
+        depth: int = 0, origin: RecordOrigin | None = None,
+    ) -> None:
+        if origin is None:
+            origin = SeedPostOrigin(kind="seed_post")
+
         with self._lock:
             job = self._jobs[collection_id]
             if job.status not in {"running", "paused", "stopping"}:
@@ -172,13 +211,16 @@ class CollectionJobStore:
                     raise TypeError("Ожидался пост VK")
                 if len(records) >= limit:
                     break
-                if post.text.strip():
-                    records.setdefault(post.key, post.model_copy(deep=True))
+                if post.text.strip() and post.key not in records:
+                    records[post.key] = CollectionRecord(
+                        **post.model_dump(include=set(VKPost.model_fields)),
+                        depth=depth, origin=origin,
+                    )
             self._jobs[collection_id] = job.model_copy(update={"records_count": len(records)})
 
     def get_records(
         self, collection_id: str, *, offset: int, limit: int,
-    ) -> tuple[int, list[VKPost]] | None:
+    ) -> tuple[int, list[CollectionRecord]] | None:
         with self._lock:
             if collection_id not in self._jobs:
                 return None
