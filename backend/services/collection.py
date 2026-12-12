@@ -4,12 +4,19 @@ import logging
 import math
 import random
 import unicodedata
-from collections import Counter
+from dataclasses import dataclass
 
 import httpx
 
 from api.schemas import StartRequest
-from core.jobs import CollectionFailure, CollectionJobStore, CollectionStopRequested, job_store
+from core.jobs import (
+    CollectionFailure,
+    CollectionJobStore,
+    CollectionStopRequested,
+    SearchOrigin,
+    SeedWallOrigin,
+    job_store,
+)
 from core.models import Record
 from core.source import SearchQuery
 from services.ner import GLINER_ID, MLInferenceError, MLNotAvailable, ner_extractor
@@ -31,14 +38,20 @@ def normalize_entity(text: str) -> tuple[str, str]:
     return query.casefold(), query
 
 
+@dataclass(frozen=True)
+class SelectedEntity:
+    key: str
+    query: str
+    source_post_ids: tuple[str, ...]
+
+
 def select_entities(
-    outputs: list[list[dict]], used: set[str], threshold: float, limit: int,
-) -> list[tuple[str, str]]:
+    outputs: list[tuple[str, list[dict]]], used: set[str], threshold: float, limit: int,
+) -> list[SelectedEntity]:
     """Частота = число постов, содержащих сущность, а не число её повторов."""
-    counts: Counter = Counter()
+    sources: dict[str, dict[str, None]] = {}
     spellings: dict[str, str] = {}
-    for entities in outputs:
-        in_post: set[str] = set()
+    for post_id, entities in outputs:
         if not isinstance(entities, list):
             raise MLInferenceError("ML-модуль вернул неожиданный формат сущностей.")
         for entity in entities:
@@ -53,10 +66,9 @@ def select_entities(
             if score < threshold or not key or len(query) > MAX_ENTITY_CHARS or key in used:
                 continue
             spellings.setdefault(key, query)
-            in_post.add(key)
-        counts.update(in_post)
-    ranked = sorted(counts, key=lambda key: (-counts[key], key))[:limit]
-    return [(key, spellings[key]) for key in ranked]
+            sources.setdefault(key, {})[post_id] = None
+    ranked = sorted(sources, key=lambda key: (-len(sources[key]), key))[:limit]
+    return [SelectedEntity(key, spellings[key], tuple(sources[key])) for key in ranked]
 
 
 async def run_collection(
@@ -89,10 +101,6 @@ async def run_collection(
             vk_requests_count=initial_vk_requests + (client.requests_count if client else 0),
         )
 
-    def add(posts):
-        # Store дополнительно исключает пустые тексты и дубли по ключу записи.
-        store.add_records(collection_id, posts, limit=MAX_RECORDS)
-
     def at_limit():
         return store.get(collection_id).records_count >= MAX_RECORDS
 
@@ -107,7 +115,10 @@ async def run_collection(
         async with vk_client as client:
             await checkpoint()
             source = VKDataSource(client)
-            add([record for record in seeds if isinstance(record, VKPost)])
+            store.add_records(
+                collection_id, [record for record in seeds if isinstance(record, VKPost)],
+                limit=MAX_RECORDS,
+            )
             update()
             for seed in seeds:
                 if at_limit():
@@ -117,7 +128,10 @@ async def run_collection(
                     owner_id = int(seed.id) * (-1 if seed.kind == "group" else 1)
                     try:
                         posts = await source.get_wall_posts(owner_id, limit=POSTS_PER_WALL)
-                        add(posts)
+                        store.add_records(
+                            collection_id, posts, limit=MAX_RECORDS,
+                            origin=SeedWallOrigin(kind="seed_wall", seed_type=seed.kind, seed_id=seed.id),
+                        )
                     finally:
                         update()
 
@@ -149,7 +163,7 @@ async def run_collection(
                             extractor.extract, post.text[:MAX_TEXT_CHARS],
                             labels, request.rules.threshold,
                         )
-                    outputs.append(cache[post.key])
+                    outputs.append((post.id, cache[post.key]))
                 await checkpoint()
                 queries = select_entities(
                     outputs, used_queries, request.rules.threshold, request.rules.top_entities,
@@ -161,14 +175,19 @@ async def run_collection(
                     return
 
                 before = store.get(collection_id).records_count
-                for key, query in queries:
+                for entity in queries:
                     await checkpoint()
-                    used_queries.add(key)
+                    used_queries.add(entity.key)
                     try:
                         posts = await source.search(SearchQuery(
-                            source="vk", kind="post", text=query, limit=POSTS_PER_QUERY,
+                            source="vk", kind="post", text=entity.query, limit=POSTS_PER_QUERY,
                         ))
-                        add(posts)
+                        store.add_records(
+                            collection_id, posts, limit=MAX_RECORDS, depth=level + 1,
+                            origin=SearchOrigin(
+                                kind="search", entity=entity.query, source_post_ids=entity.source_post_ids,
+                            ),
+                        )
                     finally:
                         update()
                     if at_limit():

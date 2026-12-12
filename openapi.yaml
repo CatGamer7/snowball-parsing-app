@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: snowball-parsing-app API
-  version: 0.2.3
+  version: 0.2.4
   description:
 servers:
 - url: http://127.0.0.1:8000
@@ -387,8 +387,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      description: Страница уже собранных уникальных постов, включая частичный результат running/failed.
-        Непустые тексты; максимум 100 на страницу. Данные теряются после перезапуска.
+      description: >
+        Страница уже собранных уникальных постов, включая частичные результаты.
+        Для каждого поста возвращаются глубина и происхождение при первом добавлении.
+        Начальные посты, в том числе со стен начальных сообществ и пользователей, имеют глубину 0.
+        Для постов из поиска глубина равна номеру волны, начиная с 1.
+        Запись может быть доступна до окончания волны. Максимум 100 постов на страницу.
+        Данные теряются после перезапуска.
 components:
   schemas:
     ValidateRequest:
@@ -699,7 +704,7 @@ components:
           title: Limit
         items:
           items:
-            $ref: '#/components/schemas/VKPost'
+            $ref: '#/components/schemas/CollectionRecord'
           type: array
           title: Items
       type: object
@@ -710,6 +715,67 @@ components:
       - limit
       - items
       title: CollectionRecords
+    CollectionRecord:
+      allOf:
+      - $ref: '#/components/schemas/VKPost'
+      - type: object
+        required: [depth, origin]
+        properties:
+          depth:
+            type: integer
+            minimum: 0
+            description: Номер волны первого обнаружения. Начальные посты имеют глубину 0.
+          origin:
+            oneOf:
+            - $ref: '#/components/schemas/SeedPostOrigin'
+            - $ref: '#/components/schemas/SeedWallOrigin'
+            - $ref: '#/components/schemas/SearchOrigin'
+            discriminator:
+              propertyName: kind
+              mapping:
+                seed_post: '#/components/schemas/SeedPostOrigin'
+                seed_wall: '#/components/schemas/SeedWallOrigin'
+                search: '#/components/schemas/SearchOrigin'
+    SeedPostOrigin:
+      type: object
+      description: Пост передан непосредственно в списке seeds.
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          const: seed_post
+    SeedWallOrigin:
+      type: object
+      description: Пост загружен со стены начального сообщества или пользователя.
+      required: [kind, seed_type, seed_id]
+      properties:
+        kind:
+          type: string
+          const: seed_wall
+        seed_type:
+          type: string
+          enum: [group, user]
+        seed_id:
+          type: string
+          description: ID сообщества или пользователя, полученный от VK.
+    SearchOrigin:
+      type: object
+      description: Пост впервые найден поиском по сущности.
+      required: [kind, entity, source_post_ids]
+      properties:
+        kind:
+          type: string
+          const: search
+        entity:
+          type: string
+          minLength: 1
+          description: Текст сущности, отправленный в поисковый запрос.
+        source_post_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+          description: ID уникальных постов из обработанной выборки, в которых модель нашла эту сущность.
     VKPost:
       properties:
         source:
