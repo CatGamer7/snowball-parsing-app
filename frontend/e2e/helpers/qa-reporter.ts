@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process'
 
 export default class QAReporter implements Reporter {
   private total = 0
+  private files: string[] = []
   private results: {
     title: string
     status: string
@@ -23,6 +24,11 @@ export default class QAReporter implements Reporter {
 
   onBegin(_config: FullConfig, suite: Suite): void {
     this.total = suite.allTests().length
+    this.files = [
+      ...new Set(
+        suite.allTests().map((test) => test.location.file.replaceAll('\\', '/').split('/').pop()!)
+      )
+    ]
   }
 
   onTestEnd(test: TestCase, result: TestResult): void {
@@ -56,12 +62,20 @@ export default class QAReporter implements Reporter {
       'frontend/src/renderer/src/api/types.ts',
       'frontend/src/renderer/src/components/CollectionScreen.tsx',
       'frontend/src/renderer/src/components/ExportScreen.tsx',
+      'frontend/src/renderer/src/components/TokenGuide.tsx',
+      'frontend/src/renderer/src/components/TokenSection.tsx',
+      'frontend/src/renderer/src/components/token-guide.css',
+      'frontend/src/renderer/src/assets/token-guide-info.svg',
+      'frontend/src/renderer/src/assets/token-guide-lock.svg',
+      'frontend/src/renderer/src/assets/token-guide-warning.svg',
       'frontend/src/main/export.ts',
       'frontend/src/shared/export.ts',
       'frontend/e2e/helpers/mock-backend.ts',
       'frontend/e2e/helpers/qa-reporter.ts',
       'frontend/e2e/release-contract.spec.ts',
       'frontend/e2e/export-screen.spec.ts',
+      'frontend/e2e/token-guide.spec.ts',
+      'frontend/e2e/collection-flow.spec.ts',
       'frontend/e2e/fixtures/api-0.2.6-progress.json',
       'frontend/playwright.config.ts',
       'frontend/package-lock.json',
@@ -83,6 +97,7 @@ export default class QAReporter implements Reporter {
       mode: 'real Electron UI and CSV writer; controlled backend; no live VK or ML',
       git_head: revision('HEAD'),
       merge_head: revision('-q', '--verify', 'MERGE_HEAD'),
+      scope_files: this.files,
       source_sha256: Object.fromEntries(
         paths.map((path) => [
           path,
@@ -102,9 +117,17 @@ export default class QAReporter implements Reporter {
       tests: this.results,
       note: 'Known failures are reproduced defects, not passed requirements. Unexpected success requires review.'
     }
+    const tokenGuideScope =
+      this.files.includes('token-guide.spec.ts') &&
+      this.files.every((file) => ['token-guide.spec.ts', 'collection-flow.spec.ts'].includes(file))
     const output = resolve(
       process.env.SNOWBALL_QA_REPORT ??
-        resolve(root, 'docs/qa/results/SNO-17-ui-regression-2026-12-12.json')
+        resolve(
+          root,
+          tokenGuideScope
+            ? 'docs/qa/results/SNO-17-token-guide-2026-12-12.json'
+            : 'docs/qa/results/SNO-17-ui-regression-2026-12-12.json'
+        )
     )
     mkdirSync(dirname(output), { recursive: true })
     writeFileSync(output, JSON.stringify(report, null, 2) + '\n', 'utf8')

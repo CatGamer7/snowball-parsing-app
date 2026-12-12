@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError, validateToken } from '../api'
 import { validateTokenInput } from '../validation'
+import TokenGuide from './TokenGuide'
 
 interface TokenSectionProps {
   token: string
@@ -72,9 +73,12 @@ export default function TokenSection({
         Подходит сервисный ключ или пользовательский токен. Тип определяется при проверке.
       </p>
 
-      <label className="field-label" htmlFor="vk-token">
-        Токен доступа
-      </label>
+      <div className="token-label-row">
+        <label className="field-label" htmlFor="vk-token">
+          Токен доступа
+        </label>
+        <TokenGuide />
+      </div>
 
       <div className="token-row">
         <input
