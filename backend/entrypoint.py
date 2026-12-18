@@ -13,15 +13,20 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args()
+    import numpy
+    import torch
     if args.self_check:
         os.environ["SNOWBALL_BUILD_CHECK"] = "1"
         # Проверяем настоящую модель и токенизатор без VK и без загрузок из сети.
         from services.ner import ner_extractor
         from services.similarity import best_match, similarity_encoder
-        entities = ner_extractor.extract(
-            "Иван Петров выступил в Москве на встрече компании Яндекс.",
-            ["person", "organization", "city"], .5,
-        )
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            entities = executor.submit(
+                ner_extractor.extract,
+                "Иван Петров выступил в Москве на встрече компании Яндекс.",
+                ["person", "organization", "city"], .5,
+            ).result(timeout=120)
         vectors = similarity_encoder.encode(["Публикации о науке", "Публикации о науке"])
         _, score = best_match(vectors[0], {"reference": vectors[1]})
         if score < 0.99:
