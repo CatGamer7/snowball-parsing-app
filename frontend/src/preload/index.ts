@@ -4,7 +4,9 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
 const api: ExportApi = {
-  saveCsv: (filename, contents) => ipcRenderer.invoke('export:save-csv', filename, contents),
+  chooseExportFolder: () => ipcRenderer.invoke('export:choose-folder'),
+  saveCsv: (filename, contents, folder) =>
+    ipcRenderer.invoke('export:save-csv', filename, contents, folder),
   openExportFolder: () => ipcRenderer.invoke('export:open-folder')
 }
 

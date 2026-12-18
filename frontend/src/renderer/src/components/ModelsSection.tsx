@@ -1,4 +1,4 @@
-import type { Model } from '../api'
+import type { ComparisonStrategy, Model } from '../api'
 import { validateThreshold } from '../validation'
 
 export interface ModelSettings {
@@ -7,6 +7,8 @@ export interface ModelSettings {
   labels: string
   threshold: string
   maxDepth: number
+  comparison: ComparisonStrategy | 'off'
+  similarityThreshold: string
 }
 
 interface ModelsSectionProps {
@@ -42,6 +44,15 @@ export default function ModelsSection({
     sliderValue = validateThreshold(settings.threshold)
   } catch (caught: unknown) {
     thresholdError = caught instanceof Error ? caught.message : 'Некорректный порог'
+  }
+
+  let similarityError = ''
+  if (settings.comparison !== 'off') {
+    try {
+      validateThreshold(settings.similarityThreshold)
+    } catch (error: unknown) {
+      similarityError = error instanceof Error ? error.message : 'Некорректный порог'
+    }
   }
 
   const labels = settings.labels
@@ -190,9 +201,48 @@ export default function ModelsSection({
         </div>
 
         <p id="threshold-hint" className="field-hint">
-          Значение от 0 до 1. Предлагаемое назначение — минимальная уверенность извлечённой
-          сущности. Это не схожесть текстов; применение порога ещё согласуется с ML.
+          Минимальная уверенность извлечённой сущности, от 0 до 1.
         </p>
+
+        <div className="field-block">
+          <label className="field-label" htmlFor="comparison-strategy">
+            Метод сравнения текстов
+          </label>
+          <select
+            id="comparison-strategy"
+            className="text-input"
+            value={settings.comparison}
+            onChange={(event) => {
+              const value = event.target.value
+              if (value === 'off' || value === 'seed' || value === 'source') {
+                update({ comparison: value })
+              }
+            }}
+          >
+            <option value="off">Без отбора по близости</option>
+            <option value="seed">С начальными записями</option>
+            <option value="source">С записями, из которых получены сущности</option>
+          </select>
+          {settings.comparison !== 'off' && (
+            <>
+              <label className="field-label" htmlFor="similarity-threshold">
+                Порог близости текстов
+              </label>
+              <input
+                id="similarity-threshold"
+                className={`text-input ${similarityError ? 'input-error' : ''}`}
+                value={settings.similarityThreshold}
+                inputMode="decimal"
+                aria-invalid={Boolean(similarityError)}
+                aria-describedby="similarity-threshold-error"
+                onChange={(event) => update({ similarityThreshold: event.target.value })}
+              />
+              <div id="similarity-threshold-error" aria-live="polite">
+                {similarityError && <p className="field-error">{similarityError}</p>}
+              </div>
+            </>
+          )}
+        </div>
 
         <div className="field-block">
           <label className="field-label" htmlFor="max-depth">
