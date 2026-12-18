@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { ApiError, validateToken } from '../api'
+import type { TokenType } from '../api'
 import { validateTokenInput } from '../validation'
 import TokenGuide from './TokenGuide'
 
 interface TokenSectionProps {
   token: string
   disabled: boolean
+  tokenType: TokenType
+  verified: boolean
+  onTokenTypeChange: (value: TokenType) => void
   onTokenChange: (value: string) => void
   onVerifiedChange: (verified: boolean) => void
 }
@@ -13,26 +17,26 @@ interface TokenSectionProps {
 export default function TokenSection({
   token,
   disabled,
+  tokenType,
+  verified,
+  onTokenTypeChange,
   onTokenChange,
   onVerifiedChange
 }: TokenSectionProps): React.JSX.Element {
   const [visible, setVisible] = useState(false)
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
 
   function changeToken(value: string): void {
     onTokenChange(value)
     onVerifiedChange(false)
     setError('')
-    setSuccess('')
   }
 
   async function checkToken(): Promise<void> {
     const validationError = validateTokenInput(token)
 
     onVerifiedChange(false)
-    setSuccess('')
 
     if (validationError) {
       setError(validationError)
@@ -45,11 +49,14 @@ export default function TokenSection({
     try {
       const response = await validateToken({ token })
 
-      setSuccess(
-        response.token_type === 'service'
-          ? 'Сервисный ключ проверен'
-          : 'Пользовательский токен проверен'
-      )
+      if (response.token_type !== tokenType) {
+        setError(
+          response.token_type === 'service'
+            ? 'VK определил этот токен как сервисный ключ. Выберите соответствующий тип.'
+            : 'VK определил этот токен как пользовательский. Выберите соответствующий тип.'
+        )
+        return
+      }
 
       onVerifiedChange(true)
     } catch (caught: unknown) {
@@ -69,9 +76,31 @@ export default function TokenSection({
     <section className="settings-card" aria-labelledby="token-heading">
       <h2 id="token-heading">1. Доступ к VK API</h2>
 
-      <p className="field-hint">
-        Подходит сервисный ключ или пользовательский токен. Тип определяется при проверке.
-      </p>
+      <fieldset className="fields-group token-types" disabled={locked}>
+        <legend className="field-label">Тип токена</legend>
+        <div className="token-type-options">
+          {(
+            [
+              ['service', 'Сервисный ключ'],
+              ['user', 'Пользовательский токен']
+            ] as const
+          ).map(([type, label]) => (
+            <label key={type}>
+              <input
+                type="radio"
+                name="token-type"
+                checked={tokenType === type}
+                onChange={() => {
+                  onTokenTypeChange(type)
+                  onVerifiedChange(false)
+                  setError('')
+                }}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="token-label-row">
         <label className="field-label" htmlFor="vk-token">
@@ -89,7 +118,7 @@ export default function TokenSection({
           disabled={locked}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Введите токен VK"
+          placeholder="Вставьте токен"
           aria-invalid={Boolean(error)}
           aria-describedby="token-feedback token-privacy"
           onChange={(event) => changeToken(event.target.value)}
@@ -125,8 +154,12 @@ export default function TokenSection({
       <div id="token-feedback" aria-live="polite">
         {error ? (
           <p className="field-error">{error}</p>
-        ) : success ? (
-          <p className="field-success">{success}</p>
+        ) : verified ? (
+          <p className="field-success">
+            {tokenType === 'service'
+              ? 'Сервисный ключ проверен'
+              : 'Пользовательский токен проверен'}
+          </p>
         ) : (
           <p className="field-hint">{checking ? 'Проверка токена…' : 'Статус: не проверен'}</p>
         )}

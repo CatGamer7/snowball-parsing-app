@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ApiError, getModels, startCollection } from './api'
-import type { Model, Seed, SelectedModels, StartResponse } from './api'
+import type { Model, Seed, SelectedModels, TokenType } from './api'
+import snowballLogo from './assets/snowball-logo.svg'
 import CollectionScreen from './components/CollectionScreen'
 import ModelsSection from './components/ModelsSection'
 import type { ModelSettings } from './components/ModelsSection'
@@ -11,8 +12,17 @@ import { MAX_SEEDS, validateThreshold, validateTokenInput } from './validation'
 const GLINER_ID = 'urchade/gliner_multi-v2.1'
 const WIKINEURAL_ID = 'Babelscape/wikineural-multilingual-ner'
 
+interface StartedCollection {
+  id: string
+  seedCount: number
+  threshold: number
+  similarityThreshold?: number
+  maxDepth: number
+}
+
 function App(): React.JSX.Element {
   const [token, setToken] = useState('')
+  const [tokenType, setTokenType] = useState<TokenType>('service')
   const [tokenVerified, setTokenVerified] = useState(false)
   const [seeds, setSeeds] = useState<Seed[]>([])
   const [models, setModels] = useState<Model[]>([])
@@ -21,13 +31,16 @@ function App(): React.JSX.Element {
   const [reloadCount, setReloadCount] = useState(0)
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState('')
-  const [started, setStarted] = useState<StartResponse | null>(null)
+  const [started, setStarted] = useState<StartedCollection | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
 
   const [settings, setSettings] = useState<ModelSettings>({
     gliner: false,
     wikineural: false,
     labels: 'person, organization, city',
     threshold: '0.5',
+    comparison: 'off',
+    similarityThreshold: '0.5',
     maxDepth: 2
   })
 
@@ -65,25 +78,31 @@ function App(): React.JSX.Element {
     }
   }, [reloadCount])
 
-  function clearStartResult(): void {
+  const finishCollection = useCallback((): void => {
     setStartError('')
+    setShowSettings(false)
     setStarted(null)
-  }
+  }, [])
+
+  const newCollection = useCallback((): void => {
+    finishCollection()
+    setSeeds([])
+  }, [finishCollection])
 
   function changeToken(value: string): void {
     setToken(value)
     setTokenVerified(false)
-    clearStartResult()
+    setStartError('')
   }
 
   function changeSeeds(value: Seed[]): void {
     setSeeds(value)
-    clearStartResult()
+    setStartError('')
   }
 
   function changeSettings(value: ModelSettings): void {
     setSettings(value)
-    clearStartResult()
+    setStartError('')
   }
 
   const labels = Array.from(
@@ -102,6 +121,7 @@ function App(): React.JSX.Element {
 
   try {
     validateThreshold(settings.threshold)
+    if (settings.comparison !== 'off') validateThreshold(settings.similarityThreshold)
   } catch {
     thresholdValid = false
   }
@@ -112,6 +132,7 @@ function App(): React.JSX.Element {
     (!settings.wikineural || wikineuralAvailable)
 
   const canStart =
+    !started &&
     !starting &&
     !modelsLoading &&
     !modelsError &&
@@ -130,7 +151,6 @@ function App(): React.JSX.Element {
 
     setStarting(true)
     setStartError('')
-    setStarted(null)
 
     try {
       let selectedModels: SelectedModels
@@ -150,17 +170,33 @@ function App(): React.JSX.Element {
         }
       }
 
+      const threshold = validateThreshold(settings.threshold)
+      const comparison =
+        settings.comparison === 'off'
+          ? undefined
+          : {
+              strategy: settings.comparison,
+              threshold: validateThreshold(settings.similarityThreshold)
+            }
       const response = await startCollection({
         token,
         seeds,
         rules: {
           models: selectedModels,
-          threshold: validateThreshold(settings.threshold),
-          max_depth: settings.maxDepth
+          threshold,
+          max_depth: settings.maxDepth,
+          comparison
         }
       })
 
-      setStarted(response)
+      setShowSettings(false)
+      setStarted({
+        id: response.collection_id,
+        seedCount: seeds.length,
+        threshold,
+        similarityThreshold: comparison?.threshold,
+        maxDepth: settings.maxDepth
+      })
     } catch (caught: unknown) {
       setStartError(
         caught instanceof ApiError
@@ -172,72 +208,116 @@ function App(): React.JSX.Element {
     }
   }
 
-  if (started) {
-    return (
-      <CollectionScreen
-        key={started.collection_id}
-        collectionId={started.collection_id}
-        seedCount={seeds.length}
-        threshold={validateThreshold(settings.threshold)}
-        maxDepth={settings.maxDepth}
-        onBack={clearStartResult}
-      />
-    )
-  }
-
   return (
-    <main className="settings-page">
-      <h1>Параметры сбора</h1>
+    <>
+      {started && (
+        <div hidden={showSettings}>
+          <CollectionScreen
+            key={started.id}
+            collectionId={started.id}
+            seedCount={started.seedCount}
+            threshold={started.threshold}
+            similarityThreshold={started.similarityThreshold}
+            maxDepth={started.maxDepth}
+            tokenType={tokenType}
+            onTokenReplaced={(value, type) => {
+              setToken(value)
+              setTokenType(type)
+              setTokenVerified(true)
+            }}
+            onSettings={() => setShowSettings(true)}
+            onBack={finishCollection}
+            onNewCollection={newCollection}
+          />
+        </div>
+      )}
 
-      <TokenSection
-        token={token}
-        disabled={starting}
-        onTokenChange={changeToken}
-        onVerifiedChange={setTokenVerified}
-      />
+      {(!started || showSettings) && (
+        <main className="settings-page">
+          <header className="settings-heading">
+            <h1>Параметры сбора</h1>
+            <img
+              className="settings-logo"
+              src={snowballLogo}
+              width={546}
+              height={133}
+              alt="Snowball — сбор данных методом снежного кома"
+            />
+          </header>
+          {started && (
+            <div className="settings-card">
+              <p className="field-hint">
+                Текущее задание сохранено. Изменения параметров применятся при следующем запуске.
+              </p>
+              <button
+                className="button button-outline"
+                type="button"
+                onClick={() => setShowSettings(false)}
+              >
+                К текущему сбору
+              </button>
+            </div>
+          )}
 
-      <SeedsSection seeds={seeds} disabled={starting} onSeedsChange={changeSeeds} />
+          <TokenSection
+            token={token}
+            tokenType={tokenType}
+            verified={tokenVerified}
+            disabled={starting}
+            onTokenTypeChange={(value) => {
+              setTokenType(value)
+              setStartError('')
+            }}
+            onTokenChange={changeToken}
+            onVerifiedChange={setTokenVerified}
+          />
 
-      <ModelsSection
-        models={models}
-        loading={modelsLoading}
-        loadError={modelsError}
-        disabled={starting}
-        settings={settings}
-        onSettingsChange={changeSettings}
-        onReload={() => {
-          setModelsLoading(true)
-          setModelsError('')
-          clearStartResult()
-          setReloadCount((previous) => previous + 1)
-        }}
-      />
+          <SeedsSection seeds={seeds} disabled={starting} onSeedsChange={changeSeeds} />
 
-      <div className="start-actions">
-        <button
-          className="button button-primary"
-          type="button"
-          disabled={!canStart}
-          onClick={() => void handleStart()}
-        >
-          {starting ? 'Отправляем задание…' : 'Начать сбор'}
-        </button>
+          <ModelsSection
+            models={models}
+            loading={modelsLoading}
+            loadError={modelsError}
+            disabled={starting}
+            settings={settings}
+            onSettingsChange={changeSettings}
+            onReload={() => {
+              setModelsLoading(true)
+              setModelsError('')
+              setStartError('')
+              setReloadCount((previous) => previous + 1)
+            }}
+          />
 
-        {!canStart && !starting && (
-          <p className="field-hint">
-            Проверьте токен, добавьте начальные записи и заполните настройки моделей.
-          </p>
-        )}
-      </div>
+          {!started && (
+            <div className="start-actions">
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={!canStart}
+                onClick={() => void handleStart()}
+              >
+                {starting ? 'Отправляем задание…' : 'Начать сбор'}
+              </button>
 
-      <div aria-live="polite">
-        {startError && (
-          <div className="error-banner" role="alert">
-            {startError}
+              {!canStart && !starting && (
+                <p className="field-hint">
+                  Проверьте токен, добавьте начальные записи и заполните настройки моделей.
+                </p>
+              )}
+            </div>
+          )}
+
+          <div aria-live="polite">
+            {startError && (
+              <div className="error-banner" role="alert">
+                {startError}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </main>
+        </main>
+      )}
+    </>
   )
 }
 
