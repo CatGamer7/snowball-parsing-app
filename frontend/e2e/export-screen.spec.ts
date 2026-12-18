@@ -1,9 +1,10 @@
 /* eslint no-empty-pattern: ["error", { "allowObjectPatternsAsParameters": true }] */
 // Playwright requires a destructured fixture parameter before the testInfo argument.
 import { expect, test, type Page } from '@playwright/test'
-import { access, readFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import type { CollectionRecord } from '../src/renderer/src/api/types'
+import type { ExportApi } from '../src/shared/export'
 import { launchApp, type RunningApp } from './helpers/app'
 import { metric, startMockCollection } from './helpers/collection'
 import { collectionProgress, MOCK, type MockBackendOptions } from './helpers/mock-backend'
@@ -33,8 +34,12 @@ async function openExport(options: MockBackendOptions = {}): Promise<Page> {
   })
   const page = run.window
   await startMockCollection(page)
-  await page.getByRole('button', { name: 'Экспорт результатов', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
+  if (items.length > 0) {
+    for (const name of ['Глубина', 'Оценка близости', 'Связи между записями']) {
+      await page.getByRole('checkbox', { name, exact: true }).uncheck()
+    }
+  }
   return page
 }
 
@@ -67,7 +72,7 @@ test.afterEach(async () => {
   await current?.app.close()
 })
 
-test('API 0.2.6: метаданные depth/origin/similarity не ломают предпросмотр и CSV', async ({}, info) => {
+test('API 0.2.6: метаданные depth/origin/similarity попадают в настоящий CSV', async ({}, info) => {
   const items = records(3)
   Object.assign(items[0], { depth: 0, origin: { kind: 'seed_post' }, similarity: null })
   Object.assign(items[1], {
@@ -83,12 +88,15 @@ test('API 0.2.6: метаданные depth/origin/similarity не ломают 
   const page = await openExport({ records: items })
   await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(3)
   await expect(page.getByRole('alert')).toHaveCount(0)
+  for (const name of ['Глубина', 'Оценка близости', 'Связи между записями']) {
+    await page.getByRole('checkbox', { name, exact: true }).check()
+  }
   const bytes = await saveCsv(page, info.outputPath('api-0.2.6.csv'))
   expect(bytes.toString('utf8')).toBe(
-    '"Текст","Источник"\r\n' +
-      '"Запись 1","https://vk.com/wall-1_1"\r\n' +
-      '"Запись 2","https://vk.com/wall-1_2"\r\n' +
-      '"Запись 3","https://vk.com/wall-1_3"\r\n'
+    '"Текст","Источник","Глубина","Оценка близости","Связи между записями"\r\n' +
+      '"Запись 1","https://vk.com/wall-1_1","0","",""\r\n' +
+      '"Запись 2","https://vk.com/wall-1_2 · Поиск: Томск","1","0.8","https://vk.com/wall-1_1"\r\n' +
+      '"Запись 3","https://vk.com/wall-1_3 · Сообщество 1","0","",""\r\n'
   )
 })
 
@@ -165,6 +173,13 @@ for (const mode of ['http', 'network', 'foreign-id'] as const) {
       }
     })
     await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert')).toContainText(
+      mode === 'http'
+        ? 'Сервис недоступен'
+        : mode === 'network'
+          ? 'Не удалось подключиться к серверу'
+          : 'Ответ сервера не соответствует API-контракту'
+    )
     await expect(page.getByRole('button', { name: 'Сохранить CSV', exact: true })).toBeDisabled()
     broken = false
     await page.getByRole('button', { name: 'Повторить запрос', exact: true }).click()
@@ -215,7 +230,7 @@ for (const [label, delimiter] of [
         delimiter +
         '"https://vk.com/wall-1_1"\r\n'
     )
-    await page.getByLabel('Ссылка на источник').uncheck()
+    await page.getByRole('checkbox', { name: 'Источник', exact: true }).uncheck()
     await expect(page.getByRole('columnheader', { name: 'Источник', exact: true })).toHaveCount(0)
     await page.getByLabel('Имя файла').fill('только-текст')
     // Wait for the new request rather than the success banner left by the previous save.
@@ -288,7 +303,7 @@ test('CSV: во время выгрузки настройки, навигаци
     await expect(page.getByRole('button', { name: 'Готовим CSV…', exact: true })).toBeDisabled()
     await expect(page.getByLabel('Имя файла')).toBeDisabled()
     await expect(page.getByLabel('Кодировка')).toBeDisabled()
-    await expect(page.getByLabel('Ссылка на источник')).toBeDisabled()
+    await expect(page.getByRole('checkbox', { name: 'Источник', exact: true })).toBeDisabled()
     for (const name of ['Далее', 'К итогам сбора', 'Новый сбор']) {
       await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
     }
@@ -392,4 +407,88 @@ test('CSV: открытие папки вызывает shell с папкой п
   }, dirname(path))
   await page.getByRole('button', { name: 'Открыть папку', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('Не удалось открыть папку.')
+})
+
+async function chooseFolder(path: string | null): Promise<void> {
+  if (!run) throw new Error('Application is not running')
+  await run.app.evaluate(({ dialog }, folder) => {
+    dialog.showOpenDialog = (async () => ({
+      canceled: folder === null,
+      filePaths: folder ? [folder] : []
+    })) as typeof dialog.showOpenDialog
+  }, path)
+}
+
+test('CSV: выбранная папка используется без диалога сохранения, существующий файл не перезаписывается', async ({}, info) => {
+  const page = await openExport()
+  await expect(page.getByRole('table')).toBeVisible()
+  const folder = info.outputPath('chosen-folder')
+  await mkdir(folder, { recursive: true })
+  const existing = join(folder, 'existing.csv')
+  await writeFile(existing, 'original content', 'utf8')
+  await chooseFolder(folder)
+  await page.getByRole('button', { name: 'Выбрать', exact: true }).click()
+  await expect(page.getByLabel('Папка сохранения', { exact: true })).toHaveValue(folder)
+  await run!.app.evaluate(({ dialog }) => {
+    dialog.showSaveDialog = (async () => {
+      throw new Error('Unexpected save dialog')
+    }) as typeof dialog.showSaveDialog
+  })
+  await page.getByLabel('Имя файла').fill('existing.csv')
+  await page.getByRole('button', { name: 'Сохранить CSV', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Файл уже существует')
+  await expect(page.getByLabel('Имя файла')).toHaveAttribute('aria-invalid', 'true')
+  expect(await readFile(existing, 'utf8')).toBe('original content')
+  await page.getByLabel('Имя файла').fill('fresh.csv')
+  await page.getByRole('button', { name: 'Сохранить CSV', exact: true }).click()
+  await expect(page.getByText('Файл сохранён', { exact: true })).toBeVisible()
+  expect(await readFile(join(folder, 'fresh.csv'), 'utf8')).toContain('Запись 5')
+})
+
+test('CSV: отмена выбора папки сохраняет предыдущую папку', async ({}, info) => {
+  const page = await openExport()
+  const folder = info.outputPath('folder')
+  await mkdir(folder, { recursive: true })
+  await chooseFolder(folder)
+  await page.getByRole('button', { name: 'Выбрать', exact: true }).click()
+  await expect(page.getByLabel('Папка сохранения', { exact: true })).toHaveValue(folder)
+  await chooseFolder(null)
+  await page.getByRole('button', { name: 'Выбрать', exact: true }).click()
+  await expect(page.getByLabel('Папка сохранения', { exact: true })).toHaveValue(folder)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('CSV: отсутствующая выбранная папка подсвечивается, можно выбрать другую', async ({}, info) => {
+  const page = await openExport()
+  await expect(page.getByRole('table')).toBeVisible()
+  await chooseFolder(info.outputPath('does-not-exist'))
+  await page.getByRole('button', { name: 'Выбрать', exact: true }).click()
+  await page.getByRole('button', { name: 'Сохранить CSV', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Нет доступа к этой папке')
+  await expect(page.getByLabel('Папка сохранения', { exact: true })).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  )
+  const folder = info.outputPath('accessible')
+  await mkdir(folder, { recursive: true })
+  await chooseFolder(folder)
+  await page.getByRole('button', { name: 'Выбрать', exact: true }).click()
+  await page.getByRole('button', { name: 'Сохранить CSV', exact: true }).click()
+  await expect(page.getByText('Файл сохранён', { exact: true })).toBeVisible()
+  expect(await readFile(join(folder, 'snowball_result.csv'), 'utf8')).toContain('Запись 5')
+})
+
+test('CSV: IPC отклоняет подставленную папку и зарезервированное имя Windows', async ({}, info) => {
+  const page = await openExport()
+  const forged = info.outputPath('forged.csv')
+  const result = await page.evaluate(
+    async (folder) =>
+      (window as unknown as { api: ExportApi }).api.saveCsv('forged.csv', 'data', folder),
+    dirname(forged)
+  )
+  expect(result).toMatchObject({ status: 'error', field: 'folder' })
+  await expect(access(forged)).rejects.toThrow()
+  await page.getByLabel('Имя файла').fill('CON.csv')
+  await page.getByRole('button', { name: 'Сохранить CSV', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Проверьте имя файла')
 })

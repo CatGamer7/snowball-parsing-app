@@ -16,6 +16,15 @@ async function openScreen(options: MockBackendOptions = {}): Promise<Page> {
   const current = await launchApp(options)
   run = current
   await startMockCollection(current.window)
+  await expect
+    .poll(() => current.requests.some((request) => request.path.endsWith('/progress')))
+    .toBe(true)
+  await expect(current.window.getByText('Получаем статус…', { exact: true })).toHaveCount(0)
+  if (await current.window.getByRole('heading', { name: 'Экспорт результатов' }).isVisible()) {
+    await expect(current.window.getByText('Загружаем записи…', { exact: true })).toHaveCount(0)
+    const back = current.window.getByRole('button', { name: 'К итогам сбора', exact: true })
+    if (await back.isVisible()) await back.click()
+  }
   return current.window
 }
 
@@ -37,8 +46,8 @@ test('очередь → сбор → завершение: параметры, 
   await expect(summary).toContainText('Порог уверенности: 0,8')
   await expect(summary).toContainText('Максимальная глубина: 2')
   await expect(metric(page, 'Собрано записей')).toHaveText('0')
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Остановить', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Остановить', exact: true })).toBeEnabled()
 
   state = 'running'
   await expect(page.getByRole('status')).toHaveText('Идёт сбор')
@@ -47,9 +56,10 @@ test('очередь → сбор → завершение: параметры, 
   await expect(page.getByLabel('Глубина 0 из 2')).toHaveAttribute('value', '0')
 
   state = 'completed'
+  await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
+  await page.getByRole('button', { name: 'К итогам сбора', exact: true }).click()
   await expect(page.getByRole('status')).toHaveText('Сбор завершён')
   await expect(metric(page, 'Собрано записей')).toHaveText('79')
-  await expect(metric(page, 'Выбрано сущностей')).toHaveText('1')
   await expect(metric(page, 'Запросов к VK API')).toHaveText('5')
   await expect(metric(page, 'Начальных записей')).toHaveText('1')
   await expect(page.getByLabel('Глубина 2 из 2')).toHaveAttribute('value', '2')
@@ -106,6 +116,8 @@ test('ошибка обновления сохраняет последние д
   expect(polls()).toBe(stoppedPolls)
   phase = 'completed'
   await page.getByRole('button', { name: 'Повторить запрос' }).click()
+  await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
+  await page.getByRole('button', { name: 'К итогам сбора', exact: true }).click()
   await expect(page.getByRole('status')).toHaveText('Сбор завершён')
   await expect(metric(page, 'Собрано записей')).toHaveText('79')
   await expect(page.getByRole('alert')).toHaveCount(0)
@@ -135,6 +147,8 @@ test('обрыв сети при первом запросе прогресса 
   await expect(page.getByRole('status')).toHaveText('Статус недоступен')
   offline = false
   await page.getByRole('button', { name: 'Повторить запрос' }).click()
+  await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
+  await page.getByRole('button', { name: 'К итогам сбора', exact: true }).click()
   await expect(page.getByRole('status')).toHaveText('Сбор завершён')
 })
 
@@ -175,6 +189,7 @@ for (const [reason, message] of [
 ] as const) {
   test(`причина завершения: ${reason}`, async () => {
     const page = await openScreen({
+      records: reason === 'no_text_records' ? [] : undefined,
       progress: () => ({
         status: 200,
         json: collectionProgress('completed', {
@@ -186,6 +201,12 @@ for (const [reason, message] of [
         })
       })
     })
+    if (reason === 'no_text_records') {
+      await expect(page.getByRole('heading', { name: 'Нет данных для экспорта' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Сохранить CSV' })).toBeDisabled()
+      await expect(page.getByRole('button', { name: 'К настройкам' })).toBeVisible()
+      return
+    }
     await expect(page.getByRole('status')).toHaveText('Сбор завершён')
     await expect(page.getByText(message, { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'К настройкам' })).toBeVisible()

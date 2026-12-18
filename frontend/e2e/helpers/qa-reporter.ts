@@ -52,6 +52,12 @@ export default class QAReporter implements Reporter {
   }
 
   onEnd(result: FullResult): void {
+    if (this.results.length === 0) {
+      console.log(
+        `QA inventory: ${this.total} discovered; no tests executed; no result report written`
+      )
+      return
+    }
     const root = resolve(__dirname, '../../..')
     const revision = (...args: string[]): string | null => {
       const response = spawnSync('git', ['-C', root, 'rev-parse', ...args], { encoding: 'utf8' })
@@ -76,6 +82,12 @@ export default class QAReporter implements Reporter {
       'frontend/e2e/export-screen.spec.ts',
       'frontend/e2e/token-guide.spec.ts',
       'frontend/e2e/collection-flow.spec.ts',
+      'frontend/e2e/collection-screen.spec.ts',
+      'frontend/e2e/collection-integration.spec.ts',
+      'frontend/e2e/helpers/collection.ts',
+      'frontend/src/renderer/src/App.tsx',
+      'frontend/src/renderer/src/components/ModelsSection.tsx',
+      'frontend/src/preload/index.ts',
       'frontend/e2e/fixtures/api-0.2.6-progress.json',
       'frontend/playwright.config.ts',
       'frontend/package-lock.json',
@@ -85,7 +97,10 @@ export default class QAReporter implements Reporter {
       this.results.filter((item) => item.status === status).length
     const known = count('known_failure')
     const status =
-      result.status !== 'passed' || count('unexpected') || count('skipped')
+      result.status !== 'passed' ||
+      this.results.length < this.total ||
+      count('unexpected') ||
+      count('skipped')
         ? 'failed'
         : known
           ? 'passed_with_known_failure'
@@ -125,8 +140,8 @@ export default class QAReporter implements Reporter {
         resolve(
           root,
           tokenGuideScope
-            ? 'docs/qa/results/SNO-17-token-guide-2026-12-12.json'
-            : 'docs/qa/results/SNO-17-ui-regression-2026-12-12.json'
+            ? 'docs/qa/results/SNO-17-token-guide-2026-12-18.json'
+            : 'docs/qa/results/SNO-17-ui-regression-2026-12-18.json'
         )
     )
     mkdirSync(dirname(output), { recursive: true })

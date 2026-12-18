@@ -5,6 +5,7 @@ import type { CollectionProgress, CollectionRecord } from '../../src/renderer/sr
 // При изменении контракта сверить заглушку и проверки отправляемого запроса в сценарии.
 export const MOCK = {
   validToken: 'vk1.a.mock-valid-token',
+  replacementToken: 'vk1.a.mock-replacement-token',
   models: [
     {
       id: 'urchade/gliner_multi-v2.1',
@@ -48,6 +49,7 @@ export interface RecordedRequest {
 export type ProgressReply = { status: number; json: unknown } | { abort: true }
 
 export interface MockBackendOptions {
+  command?: (action: string, body: unknown) => ProgressReply | Promise<ProgressReply>
   progress?: (attempt: number) => ProgressReply | Promise<ProgressReply>
   records?: CollectionRecord[]
   recordsReply?: (
@@ -60,8 +62,8 @@ export interface MockBackendOptions {
 export function collectionProgress(
   status: CollectionProgress['status'],
   overrides: Partial<CollectionProgress> = {}
-): CollectionProgress & { rejected_by_similarity_count: number; pause: null } {
-  const done = status === 'completed' || status === 'failed'
+): CollectionProgress {
+  const done = status === 'completed' || status === 'failed' || status === 'stopped'
   return {
     collection_id: MOCK.collectionId,
     status,
@@ -114,7 +116,7 @@ export async function mockBackend(
     if (method === 'GET' && path === '/health') return reply(route, 200, { status: 'ok' })
 
     if (method === 'POST' && path === '/vk/validate') {
-      return body?.token === MOCK.validToken
+      return [MOCK.validToken, MOCK.replacementToken].includes(body?.token)
         ? reply(route, 200, { valid: true, token_type: 'service' })
         : error(route, 401, 'INVALID_TOKEN', 'Токен VK недействителен')
     }
@@ -136,10 +138,28 @@ export async function mockBackend(
       return reply(route, result.status, result.json)
     }
 
+    if (method === 'POST' && path.startsWith(`/collection/${MOCK.collectionId}/`)) {
+      const action = path.split('/').pop()!
+      if (options.command) {
+        const result = await options.command(action, body)
+        if ('abort' in result) return route.abort('failed')
+        return reply(route, result.status, result.json)
+      }
+    }
+
     if (method === 'GET' && path === `/collection/${MOCK.collectionId}/records`) {
       const offset = Number(url.searchParams.get('offset') ?? 0)
       const limit = Number(url.searchParams.get('limit') ?? 20)
-      const records = options.records ?? []
+      const records =
+        options.records ??
+        Array.from({ length: 79 }, (_, index): CollectionRecord => ({
+          source: 'vk',
+          kind: 'post',
+          id: `-1_${index + 1}`,
+          owner_id: -1,
+          text: `Запись ${index + 1}`,
+          date: 1700000000
+        }))
       const result = options.recordsReply
         ? await options.recordsReply(offset, limit, recordsRequests++)
         : {

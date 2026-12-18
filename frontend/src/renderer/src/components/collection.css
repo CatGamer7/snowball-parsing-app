@@ -155,3 +155,15 @@
     animation: none;
   }
 }
+
+.collection-pause {
+  margin: 0 0 18px;
+}
+
+.collection-pause p {
+  margin: 4px 0 0;
+}
+
+.collection-depth-warning::-webkit-progress-value {
+  background: #bb7e24;
+}

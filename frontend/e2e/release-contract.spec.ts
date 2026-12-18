@@ -24,8 +24,6 @@ for (const fixture of fixtures.cases) {
     run = current
     await startMockCollection(current.window)
     const page = current.window
-    // Setup failures must remain unexpected. Annotate only after the screen has
-    // consumed this valid response; no invented future UI labels are asserted.
     await expect
       .poll(() =>
         current.requests.some(
@@ -33,11 +31,17 @@ for (const fixture of fixtures.cases) {
         )
       )
       .toBe(true)
-    await expect(page.getByRole('status')).not.toHaveText('Получаем статус…')
+    if (['stopped', 'completed'].includes(String(progress.status))) {
+      await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
+      await page.getByRole('button', { name: 'К итогам сбора', exact: true }).click()
+    }
+    await expect(page.locator('#collection-status')).toHaveText(
+      /^(Пауза|Ожидание лимита API|Сбор останавливается…|Сбор остановлен|Сбор завершён)$/
+    )
     expect(current.errors).toEqual([])
-    test.info().annotations.push({ type: 'issue', description: 'UI-API-026' })
-    test.fail(true, 'UI-API-026: клиент отклоняет допустимые состояния/причину API 0.2.6')
     await expect(page.getByRole('alert')).toHaveCount(0)
-    await expect(page.getByRole('status')).not.toHaveText('Статус недоступен')
+    await expect(
+      page.getByText('Ответ сервера не соответствует API-контракту', { exact: true })
+    ).toHaveCount(0)
   })
 }

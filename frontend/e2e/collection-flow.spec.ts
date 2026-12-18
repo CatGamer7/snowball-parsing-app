@@ -56,7 +56,7 @@ test('сбор от токена до запуска на mock-данных', as
   })
 
   await test.step('4. В бэкенд ушли введённые параметры', async () => {
-    await expect(page.getByRole('heading', { name: 'Извлечение данных' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
 
     const start = run.requests.find((r) => r.method === 'POST' && r.path === '/collection/start')
     expect(start?.body).toEqual({
@@ -71,6 +71,8 @@ test('сбор от токена до запуска на mock-данных', as
   })
 
   await test.step('5. Экран процесса показывает завершение и возвращает к настройкам', async () => {
+    await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
+    await page.getByRole('button', { name: 'К итогам сбора', exact: true }).click()
     await expect(page.getByRole('status')).toHaveText('Сбор завершён')
     expect(run.requests.some((r) => r.path === `/collection/${MOCK.collectionId}/progress`)).toBe(
       true

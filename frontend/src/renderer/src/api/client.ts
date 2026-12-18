@@ -2,7 +2,10 @@ import { API_BASE_URL, API_TIMEOUT_MS } from './config'
 import { ApiError } from './errors'
 import type {
   ApiErrorCode,
+  CollectionCommand,
   CollectionProgress,
+  CollectionRecord,
+  RecordOrigin,
   CollectionRecords,
   HealthResponse,
   Model,
@@ -25,6 +28,7 @@ const ERROR_CODES: ApiErrorCode[] = [
   'UNSUPPORTED_TOKEN_TYPE',
   'MODEL_NOT_FOUND',
   'COLLECTION_NOT_FOUND',
+  'COLLECTION_STATE_CONFLICT',
   'VALIDATION_ERROR',
   'VK_QUOTA_EXCEEDED',
   'VK_UNAVAILABLE',
@@ -72,6 +76,56 @@ function isStartResponse(value: unknown): value is StartResponse {
   return isObject(value) && isNonBlank(value.collection_id) && value.status === 'running'
 }
 
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
+function isNullableDate(value: unknown): boolean {
+  return value === null || (typeof value === 'string' && Number.isFinite(Date.parse(value)))
+}
+
+function isScore(value: unknown): value is number {
+  return typeof value === 'number' && value >= 0 && value <= 1
+}
+
+function isPostId(value: unknown): value is string {
+  return typeof value === 'string' && /^-?[1-9]\d*_[1-9]\d*$/.test(value)
+}
+
+function isRecordOrigin(value: unknown): value is RecordOrigin {
+  if (!isObject(value)) return false
+  if (value.kind === 'seed_post') return true
+  if (value.kind === 'seed_wall') {
+    return (value.seed_type === 'group' || value.seed_type === 'user') && isNonBlank(value.seed_id)
+  }
+  return (
+    value.kind === 'search' &&
+    isNonBlank(value.entity) &&
+    (value.entity_confidence == null || isScore(value.entity_confidence)) &&
+    Array.isArray(value.source_post_ids) &&
+    value.source_post_ids.length > 0 &&
+    value.source_post_ids.every(isPostId)
+  )
+}
+
+function isCollectionRecord(item: unknown): item is CollectionRecord {
+  return (
+    isObject(item) &&
+    item.source === 'vk' &&
+    item.kind === 'post' &&
+    isPostId(item.id) &&
+    typeof item.text === 'string' &&
+    Number.isSafeInteger(item.owner_id) &&
+    Number.isSafeInteger(item.date) &&
+    (item.depth === undefined || isNonNegativeInteger(item.depth)) &&
+    (item.origin === undefined || isRecordOrigin(item.origin)) &&
+    (item.similarity == null ||
+      (isObject(item.similarity) &&
+        isScore(item.similarity.score) &&
+        isPostId(item.similarity.reference_post_id)))
+  )
+}
+
 function isCollectionProgress(value: unknown): value is CollectionProgress {
   if (!isObject(value) || !isNonBlank(value.collection_id)) return false
 
@@ -81,20 +135,27 @@ function isCollectionProgress(value: unknown): value is CollectionProgress {
     value.selected_entities_count,
     value.vk_requests_count
   ]
-  const dates = [value.started_at, value.finished_at]
+  const { pause, rejected_by_similarity_count: rejected } = value
   const { error, status, stop_reason: reason } = value
 
   return (
     (status === 'queued' ||
       status === 'running' ||
+      status === 'paused' ||
+      status === 'stopping' ||
+      status === 'stopped' ||
       status === 'completed' ||
       status === 'failed') &&
-    counts.every(
-      (count) => typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
-    ) &&
-    dates.every(
-      (date) => date === null || (typeof date === 'string' && Number.isFinite(Date.parse(date)))
-    ) &&
+    counts.every(isNonNegativeInteger) &&
+    (rejected === undefined || isNonNegativeInteger(rejected)) &&
+    isNullableDate(value.started_at) &&
+    isNullableDate(value.finished_at) &&
+    (pause == null ||
+      (isObject(pause) &&
+        (pause.reason === 'vk_rate_limit' ||
+          pause.reason === 'vk_token_required' ||
+          pause.reason === 'vk_retry_required') &&
+        isNullableDate(pause.retry_at))) &&
     (error === null ||
       (isObject(error) &&
         isNonBlank(error.message) &&
@@ -107,7 +168,9 @@ function isCollectionProgress(value: unknown): value is CollectionProgress {
       reason === 'no_text_records' ||
       reason === 'no_new_entities' ||
       reason === 'no_new_records' ||
-      reason === 'record_limit')
+      reason === 'record_limit' ||
+      reason === 'user_stopped' ||
+      reason === 'no_relevant_records')
   )
 }
 
@@ -227,6 +290,21 @@ export function getCollectionProgress(
   )
 }
 
+export function updateCollection(
+  collectionId: string,
+  action: CollectionCommand | 'token',
+  token?: ValidateRequest
+): Promise<CollectionProgress> {
+  return request(
+    `/collection/${encodeURIComponent(collectionId)}/${action}`,
+    'POST',
+    200,
+    (value): value is CollectionProgress =>
+      isCollectionProgress(value) && value.collection_id === collectionId,
+    token
+  )
+}
+
 export function getCollectionRecords(
   collectionId: string,
   offset: number,
@@ -247,17 +325,7 @@ export function getCollectionRecords(
       value.total >= 0 &&
       Array.isArray(value.items) &&
       value.items.length === Math.min(limit, Math.max(0, value.total - offset)) &&
-      value.items.every(
-        (item: unknown) =>
-          isObject(item) &&
-          item.source === 'vk' &&
-          item.kind === 'post' &&
-          typeof item.id === 'string' &&
-          /^-?[1-9]\d*_[1-9]\d*$/.test(item.id) &&
-          typeof item.text === 'string' &&
-          Number.isSafeInteger(item.owner_id) &&
-          Number.isSafeInteger(item.date)
-      ),
+      value.items.every(isCollectionRecord),
     undefined,
     signal
   )

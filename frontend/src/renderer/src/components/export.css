@@ -37,7 +37,17 @@
 }
 
 .export-folder {
-  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.export-folder .button {
+  padding-inline: 12px;
+}
+
+.export-table-container {
+  overflow-x: auto;
 }
 
 .export-table {
@@ -59,8 +69,12 @@
   border-bottom: 1px solid #e5eaf2;
 }
 
-.export-table th:nth-child(2) {
-  width: 29%;
+.export-table th:first-child:not(:only-child) {
+  width: 36%;
+}
+
+.export-table td {
+  overflow-wrap: anywhere;
 }
 
 .export-table a {

@@ -151,7 +151,7 @@ async function run() {
     typeof start.collection_id === 'string' && start.collection_id.length > 0,
     'Missing collection ID'
   )
-  await page.getByRole('heading', { name: 'Извлечение данных' }).waitFor()
+  await page.getByRole('heading', { name: /^(Извлечение данных|Экспорт результатов)$/ }).waitFor()
   console.log(`PASS live start: extraction screen opened; collection=${start.collection_id}`)
   summary.collection_id = start.collection_id
   summary.seed_post = postId
@@ -161,8 +161,8 @@ async function run() {
   const deadline = Date.now() + 300_000
   let lastPrint = 0
   while (Date.now() < deadline) {
-    const status = await page.getByRole('status').innerText()
-    if (status === 'Сбор завершён') break
+    if (await page.getByRole('heading', { name: 'Экспорт результатов' }).isVisible()) break
+    const status = await page.locator('#collection-status').innerText()
     requireCheck(status !== 'Ошибка сбора', 'Real collection failed; inspect backend diagnostics')
     requireCheck(
       (await page.getByRole('alert').count()) === 0,
@@ -175,7 +175,7 @@ async function run() {
     await new Promise((resolve) => setTimeout(resolve, 1000))
   }
   requireCheck(
-    (await page.getByRole('status').innerText()) === 'Сбор завершён',
+    await page.getByRole('heading', { name: 'Экспорт результатов' }).isVisible(),
     'Collection wait timed out; backend task may still be running'
   )
   const metric = (name) => page.getByText(name, { exact: true }).locator('..').locator('dd')
@@ -267,7 +267,7 @@ async function run() {
   requireCheck(
     allRecords.every((item) => {
       if (!Number.isInteger(item.depth) || item.depth < 0 || item.depth > 1) return false
-      if (item.similarity !== null) return false // comparison is disabled in this UI form.
+      if (item.similarity !== null) return false // comparison remains off for this scenario.
       if (item.origin?.kind === 'seed_post') return item.depth === 0 && item.id === postId
       return (
         item.depth === 1 &&
@@ -287,7 +287,6 @@ async function run() {
   summary.checks.record_depth_origin_and_disabled_similarity_match_api_026 = true
   console.log('PASS live metadata: depth, NER sources and disabled similarity match API 0.2.6')
   summary.phase = 'export_screen'
-  await page.getByRole('button', { name: 'Экспорт результатов', exact: true }).click()
   await page.getByRole('heading', { name: 'Экспорт результатов' }).waitFor()
   const table = page.getByRole('table')
   await table.waitFor()
@@ -309,7 +308,9 @@ async function run() {
   summary.checks.export_preview_matches_api = true
   console.log('PASS live export screen: preview and count match actual API records')
 
-  await page.getByLabel('Ссылка на источник').check()
+  for (const name of ['Источник', 'Глубина', 'Оценка близости', 'Связи между записями']) {
+    await page.getByRole('checkbox', { name, exact: true }).check()
+  }
   await page.getByLabel('Кодировка').selectOption({ label: 'UTF-8 с BOM' })
   await page.getByLabel('Разделитель').selectOption({ label: 'Точка с запятой' })
   await page.getByLabel('Имя файла').fill('snowball-live-result.csv')
@@ -330,20 +331,31 @@ async function run() {
   const rows = parseCsv(text, ';')
   requireCheck(rows.length === count + 1, 'CSV row count does not agree with API')
   requireCheck(
-    rows[0].length === 2 && rows[0][0] === 'Текст' && rows[0][1] === 'Источник',
+    JSON.stringify(rows[0]) ===
+      JSON.stringify(['Текст', 'Источник', 'Глубина', 'Оценка близости', 'Связи между записями']),
     'CSV header is invalid'
   )
   for (let index = 0; index < count; index++) {
     const row = rows[index + 1]
+    const record = allRecords[index]
+    const origin = record.origin
+    const source =
+      `https://vk.com/wall${record.id}` +
+      (origin.kind === 'search' ? ` · Поиск: ${origin.entity}` : '')
+    // This one-seed live run has only seed_post/search origins, comparison is off.
+    const links =
+      origin.kind === 'search'
+        ? [...new Set(origin.source_post_ids)].map((id) => `https://vk.com/wall${id}`).join(' | ')
+        : ''
+    const expected = [record.text, source, String(record.depth), '', links].map(spreadsheetText)
     requireCheck(
-      row.length === 2 &&
-        row[0] === spreadsheetText(allRecords[index].text) &&
-        row[1] === `https://vk.com/wall${allRecords[index].id}`,
-      'Saved CSV content does not match API records'
+      JSON.stringify(row) === JSON.stringify(expected),
+      'Saved CSV text, source, depth, similarity or links do not match API records'
     )
   }
   summary.csv = {
     records: count,
+    columns: rows[0],
     bytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
     delimiter: ';',
@@ -351,6 +363,7 @@ async function run() {
     matches_all_api_records: true
   }
   summary.checks.csv_written_and_matches_all_api_records = true
+  summary.checks.csv_metadata_columns_match_api = true
   console.log(
     `PASS live CSV: real file verified; records=${count}; bytes=${bytes.length}; UTF-8 BOM; delimiter=semicolon`
   )

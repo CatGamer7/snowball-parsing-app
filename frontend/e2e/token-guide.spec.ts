@@ -131,7 +131,7 @@ test('инструкция токена: проверенный токен со�
   await expect(page.getByText('Сервисный ключ проверен', { exact: true })).toBeVisible()
   expect(posts()).toBe(before)
   await startMockCollection(page)
-  await expect(page.getByRole('status')).toHaveText('Сбор завершён')
+  await expect(page.getByRole('heading', { name: 'Экспорт результатов' })).toBeVisible()
   expect(run?.requests.filter((request) => request.path === '/collection/start')).toHaveLength(1)
   expect(run?.errors).toEqual([])
 })
