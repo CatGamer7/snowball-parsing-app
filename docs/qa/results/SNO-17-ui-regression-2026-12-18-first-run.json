@@ -1,0 +1,520 @@
+{
+  "created_at": "2026-12-18T08:52:35.643Z",
+  "status": "failed",
+  "playwright_status": "failed",
+  "mode": "real Electron UI and CSV writer; controlled backend; no live VK or ML",
+  "git_head": "7cc52d6cf182214861ff825b1cc42547c980ad67",
+  "merge_head": "929deb973eb90bebec99ec1b9bc17e9d4a5245f6",
+  "scope_files": [
+    "collection-flow.spec.ts",
+    "collection-integration.spec.ts",
+    "collection-screen.spec.ts",
+    "export-screen.spec.ts",
+    "release-contract.spec.ts",
+    "smoke.spec.ts",
+    "token-guide.spec.ts"
+  ],
+  "source_sha256": {
+    "frontend/src/renderer/src/api/client.ts": "5e070fc23e326e3193351a3910669aab0b948a32aa2d25b20c287875c97a06f0",
+    "frontend/src/renderer/src/api/types.ts": "2273504d4c12b5447f91aba78a72a38759dde0bfe3afbacca87aebb58599e114",
+    "frontend/src/renderer/src/components/CollectionScreen.tsx": "32ebf8d9c5f17792f6a3e2b62f398de59220b6cf7ac1c2ee328c44b3fb301206",
+    "frontend/src/renderer/src/components/ExportScreen.tsx": "6c95ec7fe2ca9dfc492c8bb31c0a302904e94388b3b7d2a14ec4d34274115f83",
+    "frontend/src/renderer/src/components/TokenGuide.tsx": "b6f57384ca5e01c7765bfdcbd8319b01502bb78556b8cc7c130569d5a15ee5fb",
+    "frontend/src/renderer/src/components/TokenSection.tsx": "1fa83fce089a5aa56ff1709daa25db8d8fbce1fab0eab26f751ee8f875275bbf",
+    "frontend/src/renderer/src/components/token-guide.css": "a60cea272081aa8f3ae4812de1d2a3b372fe2becadecf1e8a747cc31bef966ce",
+    "frontend/src/renderer/src/assets/token-guide-info.svg": "7282f4fb044ef61700ae66a58b2576f84af48b38450a84e99d2ae6efed69c747",
+    "frontend/src/renderer/src/assets/token-guide-lock.svg": "72f0d8f962d2e8e8d21cfe83c3200862631b83886ee9b4be19d1cf8235a79e96",
+    "frontend/src/renderer/src/assets/token-guide-warning.svg": "33a3e7c9771ac27c812897b0cb6f765d93b2de587453c181e25a82f195dc7fa3",
+    "frontend/src/main/export.ts": "2a33c46ffd3f12e6e6568ac983d77eb37bb8f9f55a35e15315b070cd9b924806",
+    "frontend/src/shared/export.ts": "f8a6f95714715d06f1a04ee20f02ce45e338a70eec382c889e370713f22432ab",
+    "frontend/e2e/helpers/mock-backend.ts": "353ff900ce631be5015050e53495da9248882393a2746703291aa17e8108bbd3",
+    "frontend/e2e/helpers/qa-reporter.ts": "92e192d5018751adae770ed69750cccaeb3ad0e74d6e21554409364de71451ca",
+    "frontend/e2e/release-contract.spec.ts": "de591f284caa19199dd6d77fa8dfe71f25321a72f3fdc82e4cc52a3b76ea0789",
+    "frontend/e2e/export-screen.spec.ts": "0320635a0ee4d10c8069133cbadac7f70ffba5db81d8c2865b359d508ae5e3d8",
+    "frontend/e2e/token-guide.spec.ts": "bf7f594cbf726c141c1b085515ff5a12d56005b03ed6711d4f3619dc99a0b555",
+    "frontend/e2e/collection-flow.spec.ts": "25a351380d4f3881166c822dbd72a8df431ef7d115dedfec48e552ee1dea4daf",
+    "frontend/e2e/collection-screen.spec.ts": "2e2b675829ec2db820e8401cd5f17c599cf43f31d6f5d3c7115d3d88d9c811d8",
+    "frontend/e2e/collection-integration.spec.ts": "e4b26b82edb91f57b177b77a148c6d44bb8809b5b6d2eb890c3d577b83d01d47",
+    "frontend/e2e/helpers/collection.ts": "b93a6a3198cd16318d8d98b7e9ca59c6040dbbfd566c384886eb9ed8246338cf",
+    "frontend/src/renderer/src/App.tsx": "9b422335aa30e486301838ae08519f851997393c5fd0c2a30dd5d26dd8d257f3",
+    "frontend/src/renderer/src/components/ModelsSection.tsx": "b5c1b458a31e86cf051f458f4c590375d30187ad3d5bd4acad168b0d4750ff87",
+    "frontend/src/preload/index.ts": "a97e6871943dd65b0088eee9a289f2c970ff6e8ab64227157fdda895545faafa",
+    "frontend/e2e/fixtures/api-0.2.6-progress.json": "227cd8914dbe4a16000610fc61d4e1209b16aa31a298bed6fb6589d62a8ce9f5",
+    "frontend/playwright.config.ts": "7bae5fc015c785c820d06f8864c01fe551fa61f85615c5652daf38eb6ae231cd",
+    "frontend/package-lock.json": "99d76bb54a7c89ac14680f17b98309a8c9fe71c41810d4aaa7522a8c960eca71",
+    "openapi.yaml": "e61cf4403236aaf67672fab1c5249cb5049fbb04dbd9528455c9a25c64f76267"
+  },
+  "summary": {
+    "discovered": 66,
+    "attempts": 66,
+    "passed": 63,
+    "known_failure": 0,
+    "skipped": 0,
+    "unexpected": 3
+  },
+  "tests": [
+    {
+      "title": " >  > collection-flow.spec.ts > сбор от токена до запуска на mock-данных",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > управление: пауза → экспорт → продолжение → остановка сохраняют задание и данные",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > управление: конфликт команды показан пользователю, прогресс сохранён",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > управление: ручная пауза позволяет открыть настройки без нового запуска",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > восстановление: обрыв VK → Повторить → продолжение того же задания",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > восстановление: лимит VK ожидает автоматического продолжения без POST resume",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > восстановление: новый токен проверяется и передаётся в текущее задание",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > семантический отбор: off отправляется в запросе запуска",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > семантический отбор: seed отправляется в запросе запуска",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > семантический отбор: source отправляется в запросе запуска",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-integration.spec.ts > семантический отбор: неверный порог блокирует запуск, границы 0 и 1 допустимы",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > очередь → сбор → завершение: параметры, метрики, глубина и остановка опроса",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > ошибка ML_NOT_AVAILABLE: сообщение, частичные счётчики и возврат",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > ошибка VK_ERROR: сообщение, частичные счётчики и возврат",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > ошибка обновления сохраняет последние данные и восстанавливается по кнопке",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > 404 задания: статус недоступен, повтор отсутствует, возврат доступен",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > обрыв сети при первом запросе прогресса и успешный повтор",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > неверный ответ API: отрицательный счётчик",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > неверный ответ API: чужой collection_id",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > уход с экрана прекращает опрос старого задания",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > причина завершения: no_text_records",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > причина завершения: no_new_entities",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > причина завершения: no_new_records",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > collection-screen.spec.ts > причина завершения: record_limit",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > API 0.2.6: метаданные depth/origin/similarity попадают в настоящий CSV",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: первые три записи, метрики и ссылки на источники",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: все записи, последняя страница и возврат к предпросмотру",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: пустой результат не разрешает сохранение",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: http при загрузке и восстановление по повтору",
+      "status": "unexpected",
+      "expected_status": "passed",
+      "actual_status": "failed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: network при загрузке и восстановление по повтору",
+      "status": "unexpected",
+      "expected_status": "passed",
+      "actual_status": "failed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: foreign-id при загрузке и восстановление по повтору",
+      "status": "unexpected",
+      "expected_status": "passed",
+      "actual_status": "failed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: настоящий файл содержит кириллицу, кавычки, переносы и защиту формул",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: разделитель Запятая, BOM и отключённый источник",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: разделитель Точка с запятой, BOM и отключённый источник",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: разделитель Табуляция, BOM и отключённый источник",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: экспортирует все 205 записей пакетами по 100, а не только предпросмотр",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: имя итоги передаётся в диалог как итоги.csv",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: имя итоги.CSV передаётся в диалог как итоги.CSV",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: во время выгрузки настройки, навигация и повторное сохранение заблокированы",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: пустое имя и недопустимый путь показывают ошибки без записи файла",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: отмена диалога не является ошибкой и позволяет сохранить повторно",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: ошибка записи на диск отображается и допускает повторное сохранение",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: changed-total при выгрузке не создаёт неполный файл",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: http-error при выгрузке не создаёт неполный файл",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > экспорт: возврат к итогам и новый сбор сохраняют параметры формы",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: открытие папки вызывает shell с папкой последнего файла и показывает отказ",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: выбранная папка используется без диалога сохранения, существующий файл не перезаписывается",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: отмена выбора папки сохраняет предыдущую папку",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: отсутствующая выбранная папка подсвечивается, можно выбрать другую",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > export-screen.spec.ts > CSV: IPC отклоняет подставленную папку и зарезервированное имя Windows",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress manual-pause не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress rate-limit-pause не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress token-required-pause не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress retry-required-pause не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress stopping не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress stopped не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > release-contract.spec.ts > API 0.2.6: допустимый progress no-relevant-records не является ошибкой контракта",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > smoke.spec.ts > приложение запускается и показывает окно",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > smoke.spec.ts > интерфейс получает ответы бэкенда-заглушки",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > smoke.spec.ts > при запуске нет ошибок в консоли",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > token-guide.spec.ts > инструкция токена: открытие и закрытие — крестик",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > token-guide.spec.ts > инструкция токена: открытие и закрытие — кнопка",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > token-guide.spec.ts > инструкция токена: открытие и закрытие — Escape",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > token-guide.spec.ts > инструкция токена: вкладки мышью, ссылки и сброс вкладки при повторном открытии",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > token-guide.spec.ts > инструкция токена: стрелки, Home и End переключают вкладку и фокус",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    },
+    {
+      "title": " >  > token-guide.spec.ts > инструкция токена: проверенный токен сохраняется, сбор запускается после закрытия",
+      "status": "passed",
+      "expected_status": "passed",
+      "actual_status": "passed",
+      "issues": []
+    }
+  ],
+  "note": "Known failures are reproduced defects, not passed requirements. Unexpected success requires review."
+}

@@ -1,0 +1,130 @@
+{
+  "created_at": "2026-12-12T08:54:22.593993+00:00",
+  "status": "passed",
+  "phase": "completed",
+  "cases": [
+    {
+      "case": "disabled",
+      "status": "passed",
+      "checks": {
+        "collection completes one expansion without error": true,
+        "actual GLiNER inference produced a search query": true,
+        "stored records match controlled filtering oracle": true,
+        "seed metadata preserved": true,
+        "search metadata includes genuine NER source": true,
+        "rejection count matches candidates": true,
+        "disabled comparison never calls encoder": true,
+        "disabled comparison leaves similarity null": true,
+        "VK client closed and timestamps complete": true
+      },
+      "final_collection_status": "completed",
+      "stop_reason": "max_depth",
+      "collection_error_code": null,
+      "records_count": 3,
+      "rejected_by_similarity_count": 0,
+      "real_ner_completed": 1,
+      "real_encoder_batches": 0,
+      "real_encoder_texts": 0,
+      "simulated_vk_requests": 1,
+      "real_vk_requests": 0,
+      "wall_seconds": 0.295
+    },
+    {
+      "case": "seed",
+      "status": "passed",
+      "checks": {
+        "collection completes one expansion without error": true,
+        "actual GLiNER inference produced a search query": true,
+        "stored records match controlled filtering oracle": true,
+        "seed metadata preserved": true,
+        "search metadata includes genuine NER source": true,
+        "rejection count matches candidates": true,
+        "production encoder executed for references and candidates": true,
+        "accepted score and reference are recorded": true,
+        "VK client closed and timestamps complete": true
+      },
+      "final_collection_status": "completed",
+      "stop_reason": "max_depth",
+      "collection_error_code": null,
+      "records_count": 2,
+      "rejected_by_similarity_count": 1,
+      "real_ner_completed": 1,
+      "real_encoder_batches": 2,
+      "real_encoder_texts": 3,
+      "simulated_vk_requests": 1,
+      "real_vk_requests": 0,
+      "wall_seconds": 0.293
+    },
+    {
+      "case": "source",
+      "status": "passed",
+      "checks": {
+        "collection completes one expansion without error": true,
+        "actual GLiNER inference produced a search query": true,
+        "stored records match controlled filtering oracle": true,
+        "seed metadata preserved": true,
+        "search metadata includes genuine NER source": true,
+        "rejection count matches candidates": true,
+        "production encoder executed for references and candidates": true,
+        "accepted score and reference are recorded": true,
+        "VK client closed and timestamps complete": true
+      },
+      "final_collection_status": "completed",
+      "stop_reason": "max_depth",
+      "collection_error_code": null,
+      "records_count": 2,
+      "rejected_by_similarity_count": 1,
+      "real_ner_completed": 1,
+      "real_encoder_batches": 2,
+      "real_encoder_texts": 3,
+      "simulated_vk_requests": 1,
+      "real_vk_requests": 0,
+      "wall_seconds": 0.223
+    }
+  ],
+  "mode": "real GLiNER + real multilingual MiniLM; controlled VK only",
+  "notes": [
+    "No live token, VK HTTP calls or server required.",
+    "Same-text vs different-text fixture checks wiring, not semantic retrieval quality.",
+    "Case timings include collector overhead; not a load benchmark."
+  ],
+  "environment": {
+    "git_head": "3343ae79649f969001a982e875e108e90ea0d0f8",
+    "merge_head": "5ceb945849531960b8b0a357615ac9e31b323ea9",
+    "python": "3.14.3",
+    "device": "cpu",
+    "models": {
+      "ner": "urchade/gliner_multi-v2.1",
+      "similarity": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    },
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "transformers": "5.22.2",
+      "gliner": "0.2.30"
+    },
+    "source_sha256": {
+      "backend/services/collection.py": "aea9c320cf85a405ed365504c84456d4ae8917bd4ba386986491bdcab802cf38",
+      "backend/services/similarity.py": "0bf77d165df95500a7aa62662648cf67f20f49381121dce3992fc56b00983832",
+      "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+      "backend/core/jobs.py": "e6e1738fea9fce1392eb47e921ece1fc5b21fbf20edb39a935aac857d82d7e55",
+      "backend/api/schemas.py": "9ef126c74f49a899b5a97e51cd4f5a1497d61b01ebd965d592dc69a8a335cdd0",
+      "backend/vk/source.py": "16172bb1b8ff467231d74eb01028547477ede06616473a533f6c614f6192bd32",
+      "backend/scripts/check_collection_similarity.py": "97fcba1c12a3f8cb5af9b4cafdbc22b5ba712d1568a21534fe61bbe86edf8dc1",
+      "ml/gliner/gliner_inference.py": "ac66f982d58a84c64cc74712327507e28471a93b1679e6a9777f4b90d65c635e"
+    },
+    "fixture_sha256": {
+      "seed": "0da6661525b66820a2a89aef0a03b6d53a7d3dee9e97e461a4112563ee46be65",
+      "other": "8ca4d57cb86d76ebfbdd97fc9eae79beb3825ef3c56c9c89975376a910952475"
+    }
+  },
+  "warmup_seconds": 208.079,
+  "oracle": {
+    "same_text_score": 1.0,
+    "other_text_score": 0.0,
+    "derived_comparison_threshold": 0.5,
+    "dimensions": 384,
+    "note": "Threshold derived from real vectors for an integration oracle, not a quality benchmark."
+  },
+  "similarity_model_commit": null,
+  "finished_at": "2026-12-12T08:57:51.663209+00:00"
+}

@@ -1,0 +1,1239 @@
+{
+  "created_at": "2026-12-19T11:13:16.451772+00:00",
+  "python": "3.14.3",
+  "git_head": "539fb573d78509c14e41baa1609ff1af31b2e395",
+  "merge_head": null,
+  "source_sha256": {
+    "backend/api/collection_routes.py": "8a1e7a47c6d0d91aa7e7b9a8f63ab0b422c3c94619c9f7ec954093fba0fad5c4",
+    "backend/api/schemas.py": "9ef126c74f49a899b5a97e51cd4f5a1497d61b01ebd965d592dc69a8a335cdd0",
+    "backend/api/vk_routes.py": "8736dc6030c9bcfef44ddc334f282c28f23150a42bb7748a337276336d92a575",
+    "backend/api/errors.py": "e7e5edf102fe02710526865acbd9ad211a8b3d11e95380e5f4d8d8f7d3864c11",
+    "backend/core/jobs.py": "e6e1738fea9fce1392eb47e921ece1fc5b21fbf20edb39a935aac857d82d7e55",
+    "backend/services/collection.py": "aea9c320cf85a405ed365504c84456d4ae8917bd4ba386986491bdcab802cf38",
+    "backend/vk/client.py": "125dc689f5ed82a8306c1bddd1d254ff9ba80371d193e765b14caefb2145b16f",
+    "openapi.yaml": "e61cf4403236aaf67672fab1c5249cb5049fbb04dbd9528455c9a25c64f76267",
+    "backend/tests/test_api_regression.py": "e3efc66edf33be12ce18143ecb81c869b42729ad9d29995b9cce95612056e2fd",
+    "backend/tests/test_collection_controls_api.py": "cf55da80d47d0fed8d80eb9b79f66d23b847885120ce92c66dc7236ab2ee00f2",
+    "backend/tests/test_collection_api.py": "adf1de8842bddfb08d3a4983183806e44d50bfc30e058c1e1415680eea17746c",
+    "backend/tests/test_api_release.py": "04a98b52d8708eaf3e59e000a99702122315d72db03a1b742b5bb3a55c30064e",
+    "backend/services/similarity.py": "0bf77d165df95500a7aa62662648cf67f20f49381121dce3992fc56b00983832",
+    "backend/scripts/check_api_offline.py": "6e8efb39afd5bbf8713726606248c72f24993f4d70a029cf3577dfde70f70f5e"
+  },
+  "mode": "real ASGI app and VK parser; controlled VK HTTP; no real NER or live VK",
+  "status": "passed_with_known_defect",
+  "wall_seconds": 27.842,
+  "summary": {
+    "test_methods_run": 79,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "known_defects": 1,
+    "unexpected_successes": 0
+  },
+  "test_methods": [
+    {
+      "id": "test_api_regression.APIRegressionTests.test_catalog_needs_no_vk_network",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_community_token_rejected_at_validate_and_start",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_identical_starts_have_different_ids",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_missing_seed_is_422_without_starting_collector",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_open_defect_sta17_string_threshold_should_be_rejected",
+      "status": "known_defect",
+      "issue": "STA-17/string"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_seed_types_are_accepted_and_walls_have_correct_owner",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_user_and_service_token_responses",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_validation_errors_never_echo_the_input_secret",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_wikineural_alone_and_both_models_preserve_partial_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_no_relevant_records_reason_and_rejection_counter_are_exposed",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_records_serialize_depth_origin_similarity_and_keep_first_discovery",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_replacing_one_job_token_does_not_change_another",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_stop_during_async_token_validation_rejects_stale_result",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_accepts_user_and_service_and_preserves_job",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_deduplication_and_blank_filter",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_load_group_and_user_walls",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_malformed_ml_output",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_max_depth",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_ml_failures",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_new_entities_expand_second_level",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_no_new_entities",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_no_new_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_no_text_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_record_limit_during_search",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_record_limit_in_seeds_skips_ml",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_sample_size_and_text_truncation",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_top_entities_limits_searches",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_used_queries_and_cached_inference",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_vk_failures_preserve_partial_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_duplicate_source_is_not_counted_twice",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_filters_used_blank_long_and_low_score",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_frequency_is_per_post_not_per_mention",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_normalization",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_threshold_endpoints",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_tie_is_alphabetical",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_empty_records_and_defaults",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_failed_progress_and_partial_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_invalid_pagination",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_job_isolation",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_pagination_and_record_fields",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_queued_progress",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_running_and_completed_progress",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_unknown_collection",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_command_changes_only_target_job",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_commands_require_post",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_resume_preserves_identity_dates_counts_and_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_records_remain_available_while_paused_stopping_and_stopped",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_unknown_job_all_commands",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_disabled_comparison_does_not_load_encoder",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_embeddings_cached_across_waves",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_search_depth_sources_confidence_and_first_discovery",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_seed_vs_source_reference_selection",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_similarity_failure_preserves_initial_records",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_similarity_threshold_endpoints_and_duplicate_candidates",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_wall_origin_is_not_replaced_by_search",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_best_match_and_clipping",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_retry_after_never_shortens_cooldown",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_retry_after_seconds_and_http_date",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_auth_waits_for_replacement_and_retries_same_query",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_network_and_server_error_resume_repeats_same_query",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_rate_limit_automatically_retries",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_rate_limit_retry_budget_is_bounded",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_stale_token_replacement_after_stop_is_rejected",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_stop_from_each_system_pause_preserves_records",
+      "status": "passed"
+    }
+  ],
+  "subtest_variants": [
+    {
+      "id": "test_api_regression.APIRegressionTests.test_community_token_rejected_at_validate_and_start (path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_community_token_rejected_at_validate_and_start (path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='service', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='service', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='code:5', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='code:5', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='http:500', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='http:500', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='offline', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='offline', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='malformed', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_diagnostic_logs_and_responses_redact_synthetic_secret (mode='malformed', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-04')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-06')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-07')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-08')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-09/number')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-09/null')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-10')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='VAL-11')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='MOD-08')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='GEN-01')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='GEN-02')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-10')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-12')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-13')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-14/missing')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-14/empty')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-15/duplicates')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-15/blank')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-16')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-17/negative')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-17/above-one')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-17/missing')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-18/zero')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-18/above-five')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-18/fraction')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-19/empty')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-19/missing')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-20/type')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-20/empty-id')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-20/blank-id')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-20/extra')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-21/number')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-21/letters')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-23')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-24/root')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-24/rules')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-27')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-28/0')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-28/1001')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-29/0')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_existing_invalid_input_matrix (case_id='STA-29/21')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='http:429', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='http:429', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='http:500', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='http:500', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='offline', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='offline', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='timeout', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='timeout', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='malformed', path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_http_network_timeout_and_malformed_vk_errors (mode='malformed', path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='threshold', value=0)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='threshold', value=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='max_depth', value=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='max_depth', value=5)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='sample_size', value=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='sample_size', value=1000)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='top_entities', value=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_parameter_boundaries_and_default_depth_are_applied (field='top_entities', value=20)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_seed_types_are_accepted_and_walls_have_correct_owner (kind='group', seed_id='vk')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_seed_types_are_accepted_and_walls_have_correct_owner (kind='group', seed_id='1')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_seed_types_are_accepted_and_walls_have_correct_owner (kind='user', seed_id='1')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_seed_types_are_accepted_and_walls_have_correct_owner (kind='post', seed_id='-1_1')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_user_and_service_token_responses (mode='user')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_user_and_service_token_responses (mode='service')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_validation_errors_never_echo_the_input_secret (path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_validation_errors_never_echo_the_input_secret (path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=5, path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=5, path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=6, path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=6, path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=9, path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=9, path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=29, path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=29, path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=15, path='/vk/validate')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_vk_api_errors_map_to_http_codes (code=15, path='/collection/start')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_wikineural_alone_and_both_models_preserve_partial_records (models=['Babelscape/wikineural-multilingual-ner'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_regression.APIRegressionTests.test_wikineural_alone_and_both_models_preserve_partial_records (models=['urchade/gliner_multi-v2.1', 'Babelscape/wikineural-multilingual-ner'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded (strategy='seed', threshold=0)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded (strategy='seed', threshold=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded (strategy='source', threshold=0)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded (strategy='source', threshold=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded (explicit_null=False)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_comparison_settings_are_accepted_and_forwarded (explicit_null=True)",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'unknown', 'threshold': 0.5})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'seed'})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'threshold': 0.5})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'source', 'threshold': -1})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'source', 'threshold': 1.1})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'source', 'threshold': 'bad'})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'source', 'threshold': None})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison={'strategy': 'source', 'threshold': 0.5, 'extra': 1})",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_invalid_comparison_is_rejected_before_vk (comparison=[])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_retry_required', command='pause')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_retry_required', command='resume')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_retry_required', command='stop')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_token_required', command='pause')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_token_required', command='resume')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_token_required', command='stop')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_rate_limit', command='pause')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_rate_limit', command='resume')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_system_pause_resume_pause_stop_matrix (reason='vk_rate_limit', command='stop')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_accepts_user_and_service_and_preserves_job (mode='user')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_accepts_user_and_service_and_preserves_job (mode='service')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret (body_keys=[])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret (body_keys=['token'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret (body_keys=['token'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret (body_keys=['token'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret (body_keys=['token'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_replacement_validation_errors_preserve_pause_and_redact_secret (body_keys=['token', 'extra'])",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='queued')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='running')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='paused')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='stopping')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='stopped')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='completed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (state='failed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (reason='vk_retry_required')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_unknown_job_and_wrong_states_do_not_contact_vk (reason='vk_rate_limit')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='code:5')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='community')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='code:6')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='code:9')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='code:29')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='http:429')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='code:15')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='http:500')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='offline')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='timeout')",
+      "status": "passed"
+    },
+    {
+      "id": "test_api_release.ReleaseAPITests.test_token_vk_errors_leave_same_pause_and_no_pending_secret (mode='malformed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_ml_failures (code='ML_NOT_AVAILABLE')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_ml_failures (code='ML_ERROR')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_ml_failures (code='INTERNAL_ERROR')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_vk_failures_preserve_partial_records (failure='VKAPIError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.CollectionTests.test_vk_failures_preserve_partial_records (failure='ValueError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=None)",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output={})",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[None])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 3, 'score': 0.9}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 'Tomsk', 'score': '.9'}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 'Tomsk', 'score': None}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 'Tomsk', 'score': nan}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 'Tomsk', 'score': inf}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 'Tomsk', 'score': -0.1}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_bad_model_output (output=[{'text': 'Tomsk', 'score': 1.1}])",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_threshold_endpoints (threshold=0)",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection.EntitySelectionTests.test_threshold_endpoints (threshold=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_invalid_pagination (query='offset=-1')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_invalid_pagination (query='limit=0')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_invalid_pagination (query='limit=101')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_invalid_pagination (query='offset=abc')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_invalid_pagination (query='limit=1.5')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_pagination_and_record_fields (query='offset=3')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_pagination_and_record_fields (query='offset=100')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_pagination_and_record_fields (query='limit=100')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_unknown_collection (endpoint='progress')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_api.CollectionAPITests.test_unknown_collection (endpoint='records')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_commands_require_post (command='pause')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_commands_require_post (command='resume')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_commands_require_post (command='stop')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='queued')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='running')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='paused')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='stopping')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='stopped')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='completed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_pause_state_matrix (command='pause', state='failed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_records_remain_available_while_paused_stopping_and_stopped (state='paused')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_records_remain_available_while_paused_stopping_and_stopped (state='stopping')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_records_remain_available_while_paused_stopping_and_stopped (state='stopped')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='queued')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='running')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='paused')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='stopping')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='stopped')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='completed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_resume_state_matrix (command='resume', state='failed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='queued')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='running')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='paused')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='stopping')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='stopped')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='completed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_stop_state_matrix (command='stop', state='failed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_unknown_job_all_commands (command='pause')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_unknown_job_all_commands (command='resume')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_controls_api.CollectionControlAPITests.test_unknown_job_all_commands (command='stop')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_seed_vs_source_reference_selection (strategy='seed')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_seed_vs_source_reference_selection (strategy='source')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_similarity_failure_preserves_initial_records (code='ML_NOT_AVAILABLE')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_similarity_failure_preserves_initial_records (code='ML_ERROR')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_similarity_threshold_endpoints_and_duplicate_candidates (threshold=1)",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.MetadataAndComparisonTests.test_similarity_threshold_endpoints_and_duplicate_candidates (threshold=0)",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_retry_after_never_shortens_cooldown (header=None)",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_retry_after_never_shortens_cooldown (header='1')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_retry_after_never_shortens_cooldown (header='invalid')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.RetryAndSimilarityTests.test_retry_after_never_shortens_cooldown (header='-1')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_auth_waits_for_replacement_and_retries_same_query (error='VKAPIError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_auth_waits_for_replacement_and_retries_same_query (error='HTTPStatusError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_network_and_server_error_resume_repeats_same_query (error='ConnectError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_network_and_server_error_resume_repeats_same_query (error='HTTPStatusError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_rate_limit_automatically_retries (error='VKAPIError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_rate_limit_automatically_retries (error='HTTPStatusError')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_stop_from_each_system_pause_preserves_records (reason='vk_retry_required')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_stop_from_each_system_pause_preserves_records (reason='vk_token_required')",
+      "status": "passed"
+    },
+    {
+      "id": "test_collection_release.VKRecoveryTests.test_stop_from_each_system_pause_preserves_records (reason='vk_rate_limit')",
+      "status": "passed"
+    }
+  ],
+  "note": "Methods and subtests are separate counts. A known_defect is NOT a passed contract check."
+}
