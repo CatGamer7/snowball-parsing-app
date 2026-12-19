@@ -28,7 +28,7 @@ async function createWindow(): Promise<void> {
     return { action: 'deny' }
   })
   if (app.isPackaged) {
-    await mainWindow.loadURL('http://127.0.0.1:8000/app/index.html')
+    await mainWindow.loadURL(`http://127.0.0.1:8000/app/index.html?v=${app.getVersion()}`)
   } else if (is.dev && process.env.ELECTRON_RENDERER_URL) {
     await mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {
