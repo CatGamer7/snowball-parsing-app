@@ -1,0 +1,71 @@
+{
+  "created_at": "2026-12-18T09:02:01.165Z",
+  "status": "passed",
+  "phase": "completed",
+  "mode": "real Electron + backend + VK + GLiNER + production CSV writer",
+  "native_dialog": "path selection automated; no replacement of saveCsv or writeFile",
+  "checks": {
+    "token_accepted_through_ui": true,
+    "collection_started_through_ui": true,
+    "ui_and_api_progress_agree": true,
+    "complete_reference_records_loaded": true,
+    "record_depth_origin_and_disabled_similarity_match_api_026": true,
+    "export_preview_matches_api": true,
+    "csv_written_and_matches_all_api_records": true,
+    "csv_metadata_columns_match_api": true,
+    "settings_restored_and_token_cleared": true
+  },
+  "options": {
+    "max_depth": 1,
+    "threshold": 0.5,
+    "labels": [
+      "person",
+      "organization",
+      "city"
+    ]
+  },
+  "git_head": "7cc52d6cf182214861ff825b1cc42547c980ad67",
+  "merge_head": "929deb973eb90bebec99ec1b9bc17e9d4a5245f6",
+  "backend_api_version": "0.2.6",
+  "source_sha256": {
+    "backend/services/collection.py": "aea9c320cf85a405ed365504c84456d4ae8917bd4ba386986491bdcab802cf38",
+    "backend/core/jobs.py": "e6e1738fea9fce1392eb47e921ece1fc5b21fbf20edb39a935aac857d82d7e55",
+    "backend/services/ner.py": "55924f6477d5a0d1af1f05807f43d2dd28cbd691645d0e8c4f1009d55f955921",
+    "backend/api/schemas.py": "9ef126c74f49a899b5a97e51cd4f5a1497d61b01ebd965d592dc69a8a335cdd0",
+    "backend/api/collection_routes.py": "8a1e7a47c6d0d91aa7e7b9a8f63ab0b422c3c94619c9f7ec954093fba0fad5c4",
+    "frontend/src/renderer/src/api/client.ts": "5e070fc23e326e3193351a3910669aab0b948a32aa2d25b20c287875c97a06f0",
+    "frontend/src/renderer/src/components/CollectionScreen.tsx": "32ebf8d9c5f17792f6a3e2b62f398de59220b6cf7ac1c2ee328c44b3fb301206",
+    "frontend/src/renderer/src/components/ExportScreen.tsx": "6c95ec7fe2ca9dfc492c8bb31c0a302904e94388b3b7d2a14ec4d34274115f83",
+    "frontend/src/main/export.ts": "2a33c46ffd3f12e6e6568ac983d77eb37bb8f9f55a35e15315b070cd9b924806",
+    "frontend/e2e/live/scenario.mjs": "48e3ef6df9a76f7f585cd4fabaa8ca70c5a72b92337b47b4412afb08fea6668e",
+    "frontend/e2e/live/run.py": "08647b4706c5600c71fba3e9b21dccc10ee812b9d17ff9a6a1db7115b9537376",
+    "openapi.yaml": "e61cf4403236aaf67672fab1c5249cb5049fbb04dbd9528455c9a25c64f76267",
+    "frontend/e2e/live/csv.mjs": "bc27bf4152b21e58af508c21627223f8e5e2e37f7529b4662d1e0a56312c0f21"
+  },
+  "runtime": {
+    "electron": "39.8.10",
+    "chrome": "142.0.7444.265"
+  },
+  "collection_id": "7d009d15-7075-4bc3-bc1b-f3ffa06428ff",
+  "seed_post": "-22822305_1743994",
+  "records_count": 21,
+  "stop_reason": "max_depth",
+  "collection_duration_seconds": 67.439,
+  "csv": {
+    "records": 21,
+    "columns": [
+      "Текст",
+      "Источник",
+      "Глубина",
+      "Оценка близости",
+      "Связи между записями"
+    ],
+    "bytes": 42061,
+    "sha256": "2cd668e4b9bbeaab29b2ca38cd8b9c0c5c74a0eef0451ee69be9b72216d9398a",
+    "delimiter": ";",
+    "utf8_bom": true,
+    "matches_all_api_records": true,
+    "temporary_file_removed": true
+  },
+  "finished_at": "2026-12-18T09:03:14.699Z"
+}
