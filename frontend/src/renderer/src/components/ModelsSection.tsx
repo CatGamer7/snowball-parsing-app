@@ -224,7 +224,7 @@ export default function ModelsSection({
             <option value="source">С записями, из которых получены сущности</option>
           </select>
           {settings.comparison !== 'off' && (
-            <>
+            <div className="field-block">
               <label className="field-label" htmlFor="similarity-threshold">
                 Порог близости текстов
               </label>
@@ -240,7 +240,7 @@ export default function ModelsSection({
               <div id="similarity-threshold-error" aria-live="polite">
                 {similarityError && <p className="field-error">{similarityError}</p>}
               </div>
-            </>
+            </div>
           )}
         </div>
 
